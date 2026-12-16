@@ -481,12 +481,13 @@ import {
    비밀번호가 아니라 "어느 프로젝트인지" 적는 주소라 공개돼도 괜찮다.
    누가 뭘 할 수 있는지는 Firestore 보안 규칙(firestore.rules)이 정한다. */
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAAUYmz7Xc-8BDccnr54Z3VKV3pX0qvv3E",
+  authDomain: "tennis-cal-96495.firebaseapp.com",
+  projectId: "tennis-cal-96495",
+  storageBucket: "tennis-cal-96495.firebasestorage.app",
+  messagingSenderId: "820729296126",
+  appId: "1:820729296126:web:f6d5e9b74278f8e8ffa1af",
+  measurementId: "G-SS55YR817N"
 };
 
 /* 캘린더 주인 = 로그인한 사람. 설정에서 고른 이름·성별이 들어간다.
@@ -505,6 +506,9 @@ try {
   db = getFirestore(app);
 }
 const auth = getAuth(app);
+/* 방문 통계 (Google 애널리틱스). 광고 차단기 등으로 실패해도 앱은 그대로 */
+import("https://www.gstatic.com/firebasejs/11.3.1/firebase-analytics.js")
+  .then(m => m.isSupported().then(ok => { if (ok) m.getAnalytics(app); })).catch(() => {});
 let EVENTS = null;      // users/{uid}/events
 let unsubEvents = null;
 
