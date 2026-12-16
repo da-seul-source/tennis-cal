@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 내 프로필(이름·성별·테마)과 내 일정은 로그인한 본인만 읽고 쓴다
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /events/{eventId} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+                              && request.resource.data.date is string
+                              && request.resource.size() < 50 * 1024;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
