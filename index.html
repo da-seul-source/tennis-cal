@@ -1820,13 +1820,19 @@ async function gUpsert(calId, ev, body) {
     catch (e2) { if (e2.status === 404) e2.noCal = true; throw e2; }
   }
 }
+/* 반영 범위: 지난 1개월 + 앞으로. 그보다 오래된 일정은 구글에 있는 그대로 두고 장부에서만 뺀다 */
+function gCutoff() {
+  const d = parse(todayKey()); d.setMonth(d.getMonth() - 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
 function gPlan() {
-  const g = gcalCfg(), synced = (g && g.synced) || {}, want = {};
-  events.forEach(ev => { want[ev.id] = gHash(gBody(ev)); });
+  const g = gcalCfg(), synced = (g && g.synced) || {}, want = {}, cut = gCutoff(), all = {};
+  events.forEach(ev => { all[ev.id] = 1; if (ev.date >= cut) want[ev.id] = gHash(gBody(ev)); });
   return {
     want: want,
-    ups: events.filter(ev => synced[ev.id] !== want[ev.id]),
-    dels: Object.keys(synced).filter(id => !(id in want))
+    ups: events.filter(ev => ev.id in want && synced[ev.id] !== want[ev.id]),
+    dels: Object.keys(synced).filter(id => !all[id]),                // 앱에서 지운 일정 → 구글에서도 지움
+    drops: Object.keys(synced).filter(id => all[id] && !(id in want)) // 오래된 일정 → 장부에서만 뺌
   };
 }
 function gcalSoon() { clearTimeout(gTimer); gTimer = setTimeout(gcalSync, 800); }
@@ -1843,9 +1849,10 @@ async function gcalSync() {
   if (gBusy) { gAgain = true; return; }
   if (!gTokenNow()) { gcalUI(); return; }
   const g = gcalCfg(), plan = gPlan();
-  if (!plan.ups.length && !plan.dels.length) { gcalUI(); return; }
+  if (!plan.ups.length && !plan.dels.length && !plan.drops.length) { gcalUI(); return; }
   gBusy = true; gcalUI();
   const synced = Object.assign({}, g.synced || {});
+  plan.drops.forEach(id => { delete synced[id]; });
   try {
     const queue = plan.ups.slice();
     const worker = async () => {
