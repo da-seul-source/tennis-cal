@@ -495,6 +495,7 @@
       <p class="prof-acct" id="p-acct"></p>
       <div class="fld"><label for="p-name">이름</label><input id="p-name" type="text" placeholder="정다슬" maxlength="20" autocomplete="off"><small class="hint">참석자 목록에서 '나'로 쓰이는 이름이에요. 다른 사람 캘린더와 똑같이 적어 주세요.</small></div>
       <div class="fld"><label for="p-bank">정산 방식 (선택)</label><input id="p-bank" type="text" placeholder="카카오뱅크 3333-00-0000000 정다슬 / 카카오페이" maxlength="60" autocomplete="off"><small class="hint">카톡으로 정산 요청을 보낼 때 아래에 붙어요.</small></div>
+      <div class="fld"><label for="p-toss">토스 아이디 (선택)</label><input id="p-toss" type="text" placeholder="toss.me/ 뒤에 오는 아이디" maxlength="40" autocomplete="off" autocapitalize="off"><small class="hint">적으면 정산 요청에 금액이 채워진 토스 송금 링크가 붙어요.</small></div>
       <div class="fld"><span class="lbl">성별</span><div class="gseg" id="p-gender" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-pg="F" aria-pressed="true">여</button><button type="button" data-pg="M" aria-pressed="false">남</button></div></div>
       <div class="fld"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
       <p class="err" id="p-err" hidden></p>
@@ -1014,6 +1015,12 @@ function unpaid(ev) { return payers(ev).filter(n => ev.paid.indexOf(n) < 0); }
 /* 카톡에 나갈 이름: 저장된 이름 그대로 */
 function nick(n) { return n; }
 function hourText(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return h + "시" + (m ? " " + m + "분" : ""); }
+/* "toss.me/abc", "https://toss.me/abc/1000" 처럼 넣어도 아이디만 남긴다 */
+function tossId(v) { return str(v).replace(/^.*toss\.me\//i, "").replace(/[/?#].*$/, "").replace(/^@/, ""); }
+function tossLink(amount) {
+  const id = tossId(PROFILE && PROFILE.toss);
+  return id && amount > 0 ? "https://toss.me/" + encodeURIComponent(id) + "/" + Math.round(amount) : "";
+}
 function shareText(ev, kind) {
   const day = dateShort(ev.date);
   const head = "🎾 " + day + " " + (ev.place ? ev.place + " " : "") + "테니스";
@@ -1028,8 +1035,14 @@ function shareText(ev, kind) {
       const who = left.length ? left : all;
       const same = who.every(n => s.due(n) === s.due(who[0]));
       L.push("", "💰 금액");
-      if (!who.length || (who.length === all.length && same)) L.push("1인 " + won(who.length ? s.due(who[0]) : s.per));
-      else who.forEach(n => L.push("· " + nick(n) + " " + won(s.due(n)) + (s.due(n) < s.per && ev.balls.indexOf(n) >= 0 ? " (캔볼 제외)" : "")));
+      if (!who.length || (who.length === all.length && same)) {
+        const a = who.length ? s.due(who[0]) : s.per;
+        L.push("1인 " + won(a));
+        if (tossLink(a)) L.push("👉 " + tossLink(a));
+      } else who.forEach(n => {
+        L.push("· " + nick(n) + " " + won(s.due(n)) + (s.due(n) < s.per && ev.balls.indexOf(n) >= 0 ? " (캔볼 제외)" : ""));
+        if (tossLink(s.due(n))) L.push("   " + tossLink(s.due(n)));
+      });
     }
     const bank = ((PROFILE && PROFILE.bank) || "");
     if (bank) L.push("", "💳 방법", bank);
@@ -1495,6 +1508,7 @@ function openProfile(first) {
   el("p-save").textContent = first ? "시작하기" : "저장";
   el("p-acct").textContent = USER ? (USER.email || "") + " 로 로그인했어요." : "";
   el("p-bank").value = PROFILE && PROFILE.bank ? PROFILE.bank : "";
+  el("p-toss").value = PROFILE && PROFILE.toss ? PROFILE.toss : "";
   el("p-name").value = PROFILE ? PROFILE.name : (USER && USER.displayName ? USER.displayName.replace(/\s+/g, "") : "");
   el("p-err").hidden = true;
   renderProfile();
@@ -1523,7 +1537,7 @@ el("prof-form").addEventListener("submit", async e => {
   const btn = el("p-save"); btn.disabled = true;
   try {
     const oldName = PROFILE ? PROFILE.name : "";
-    const prof = { name: name, gender: P.gender, theme: P.theme, bank: str(el("p-bank").value), email: USER.email || "", updatedAt: Date.now() };
+    const prof = { name: name, gender: P.gender, theme: P.theme, bank: str(el("p-bank").value), toss: tossId(el("p-toss").value), email: USER.email || "", updatedAt: Date.now() };
     if (!PROFILE) prof.createdAt = Date.now();
     await setDoc(doc(db, "users", USER.uid), prof, { merge: true });
     PROFILE = Object.assign({}, PROFILE || {}, prof);
