@@ -215,6 +215,7 @@
   .gc-row .gc-t b { color: var(--tint-fg); font-weight: 500; }
   .gc-row .opt { height: 28px; padding: 0 12px; background: #fff; }
   .gc-row .opt.go { background: var(--accent); color: var(--on); }
+  .gc-sel { max-width: 60%; height: 28px; border: 0; border-radius: 999px; background: #fff; color: var(--fg); font: inherit; font-size: 11px; padding: 0 10px; }
   .gc-chip { border: 0; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--tint); color: var(--tint-fg); font-size: 11px; white-space: nowrap; }
   .gc-chip:not([hidden]) { margin-left: auto; }
   .gc-chip:not([hidden]) ~ .gear { margin-left: 8px; }
@@ -514,7 +515,7 @@
       <div class="fld"><label for="p-name">이름</label><input id="p-name" type="text" placeholder="정다슬" maxlength="20" autocomplete="off"><small class="hint">참석자 목록에서 '나'로 쓰이는 이름이에요. 다른 사람 캘린더와 똑같이 적어 주세요.</small></div>
       <div class="fld"><span class="lbl">성별</span><div class="gseg" id="p-gender" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-pg="F" aria-pressed="true">여</button><button type="button" data-pg="M" aria-pressed="false">남</button></div></div>
       <div class="fld"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
-      <div class="fld"><span class="lbl">구글 캘린더</span><div class="gc-row"><span class="gc-t" id="gc-state">일정을 내 구글 캘린더에 자동으로 넣어요.</span><button type="button" class="opt go" id="gc-btn">연결</button></div><small class="hint" id="gc-hint">처음 연결할 때 '확인하지 않은 앱' 경고가 뜨면 고급 → 이동을 눌러 주세요. 우리 앱이 만든 '🎾 테니스' 캘린더만 건드려요.</small></div>
+      <div class="fld"><span class="lbl">구글 캘린더</span><div class="gc-row"><span class="gc-t" id="gc-state">일정을 내 구글 캘린더에 자동으로 넣어요.</span><button type="button" class="opt go" id="gc-btn">연결</button></div><div class="gc-row" id="gc-calrow" hidden><span class="gc-t">넣을 캘린더</span><select id="gc-cal" class="gc-sel" aria-label="넣을 구글 캘린더"></select></div><small class="hint" id="gc-hint">처음 연결할 때 '확인하지 않은 앱' 경고가 뜨면 고급 → 이동을 눌러 주세요. 앱에서 넣은 일정만 고치고 지워요.</small></div>
       <div class="fld"><span class="lbl">받는 방법 (선택)</span><div class="pays" id="pays-list"></div><div class="chips" id="pays-add"><button type="button" class="opt" data-add="bank">+ 계좌</button><button type="button" class="opt" data-add="toss">+ 토스</button><button type="button" class="opt" data-add="kakao">+ 카카오페이</button><button type="button" class="opt" data-add="text">+ 직접 입력</button></div><small class="hint">정산 요청 카톡 맨 아래에 붙어요. 토스 아이디가 있으면 금액이 채워진 송금 링크도 붙어요.</small></div>
       <div class="fld"><label for="msg-pay">정산 요청 문구</label><textarea id="msg-pay" maxlength="200" rows="2"></textarea></div>
       <div class="fld"><label for="msg-ev">일정 공유 문구</label><textarea id="msg-ev" maxlength="200" rows="2"></textarea><small class="hint">카톡 맨 윗줄(날짜·장소) 바로 아래에 들어가요. 비우면 기본 문구로 나가요.</small></div>
@@ -1702,12 +1703,14 @@ onAuthStateChanged(auth, async user => {
   }
 });
 /* ════════════ 구글 캘린더 자동 반영 ════════════
-   우리 일정 → 사용자의 구글 캘린더 '🎾 테니스' (한쪽 방향).
-   권한은 calendar.app.created: 앱이 만든 캘린더와 그 안의 일정만 만질 수 있다.
+   우리 일정 → 사용자가 고른 구글 캘린더 (한쪽 방향).
+   권한: calendar.events(일정 넣기·고치기·지우기) + calendar.calendarlist.readonly(넣을 캘린더 고르기).
+   우리가 넣은 일정(id 가 tc 로 시작, synced 에 기록된 것)만 고치고 지운다.
    일정 목록이 바뀔 때마다 구글 쪽과 비교해서 달라진 것만 넣고/고치고/지운다.
    무엇을 넣었는지는 users/{uid}.gcal.synced 에 { 일정id: 내용 지문 } 으로 기억한다(기기끼리 공유).
    구글 토큰은 1시간짜리라 이 탭(sessionStorage)에만 두고, 만료되면 버튼을 눌러 다시 받는다. */
-const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
+const GCAL_SCOPES = ["https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/calendar.calendarlist.readonly"];
+let GCALS = null;   // 쓸 수 있는 캘린더 목록 [{ id, name, primary }]
 const GCAL_API = "https://www.googleapis.com/calendar/v3/";
 let eventsFromServer = false;   // 서버에서 한 번은 받아 왔는지 (캐시만 보고 지우면 안 된다)
 let GTOK = null;                // { t: 토큰, exp: 만료 시각 }
@@ -1723,7 +1726,7 @@ function gKeep(t) {
 function gcalForget() { gKeep(null); gcalUI(); }
 function gProvider() {
   const p = new GoogleAuthProvider();
-  p.addScope(GCAL_SCOPE);
+  GCAL_SCOPES.forEach(x => p.addScope(x));
   p.setCustomParameters(USER && USER.email ? { login_hint: USER.email } : {});
   return p;
 }
@@ -1848,9 +1851,10 @@ async function gcalSync() {
     }
     gErrShown = false;
   } catch (err) {
-    if (err.noCal) {   // 구글에서 '🎾 테니스' 캘린더를 지웠다 → 새로 만들고 처음부터
-      g.calId = ""; g.synced = {};
-      try { await gcalMakeCal(); gAgain = true; } catch (e) {}   // 새 캘린더 객체라 아래에서 옛 기록은 안 쓴다
+    if (err.noCal) {   // 고른 캘린더가 구글에서 없어졌다 → 끄고 다시 고르게
+      PROFILE.gcal = Object.assign({}, g, { on: false, synced: {} });
+      updateDoc(doc(db, "users", USER.uid), { gcal: PROFILE.gcal }).catch(() => {});
+      toast("'" + (g.calName || "고른") + "' 캘린더를 찾을 수 없어서 구글 캘린더 반영을 껐어요. 설정에서 다시 연결해 주세요.", true);
     } else if (!err.auth && !gErrShown) { gErrShown = true; toast("구글 캘린더에 반영하지 못했어요. " + errText(err), true); }
   } finally {
     if (gcalCfg() === g && g.calId) {
@@ -1861,24 +1865,34 @@ async function gcalSync() {
     if (gAgain) { gAgain = false; gcalSoon(); }
   }
 }
-async function gcalMakeCal() {
-  const g = PROFILE.gcal = Object.assign({ on: true, calId: "", synced: {} }, PROFILE.gcal || {});
-  if (g.calId) {
-    try { await gapi("GET", "calendars/" + encodeURIComponent(g.calId)); }
-    catch (err) { if (err.status === 404 || err.status === 403) { g.calId = ""; g.synced = {}; } else throw err; }
+async function gcalLoadCals() {
+  const j = await gapi("GET", "users/me/calendarList?minAccessRole=writer&maxResults=250");
+  GCALS = ((j && j.items) || []).filter(c => !c.deleted)
+    .map(c => ({ id: c.id, name: c.summaryOverride || c.summary || c.id, primary: !!c.primary }))
+    .sort((x, y) => (y.primary - x.primary) || x.name.localeCompare(y.name));
+  return GCALS;
+}
+/* 넣을 캘린더를 정한다. 바꾸면 예전 캘린더에 넣었던 우리 일정은 지우고 새 캘린더에 다시 넣는다 */
+async function gcalUse(cal) {
+  const old = PROFILE.gcal || {}, same = old.calId === cal.id;
+  if (old.calId && !same && old.synced) {
+    for (const id of Object.keys(old.synced)) {
+      try { await gapi("DELETE", "calendars/" + encodeURIComponent(old.calId) + "/events/" + gId(id)); } catch (e) {}
+    }
   }
-  if (!g.calId) {
-    const c = await gapi("POST", "calendars", { summary: "🎾 테니스", description: "테니스 캘린더에서 자동으로 넣는 일정", timeZone: "Asia/Seoul" });
-    g.calId = c.id; g.synced = {};
-  }
-  g.on = true;
-  await setDoc(doc(db, "users", USER.uid), { gcal: { on: true, calId: g.calId, synced: g.synced } }, { merge: true });
+  const g = { on: true, calId: cal.id, calName: cal.name, synced: same ? (old.synced || {}) : {} };
+  PROFILE.gcal = g;
+  await updateDoc(doc(db, "users", USER.uid), { gcal: g });
 }
 async function gcalConnectRest() {
   try {
-    await gcalMakeCal();
+    const cals = await gcalLoadCals();
+    if (!cals.length) throw new Error("일정을 넣을 수 있는 캘린더가 없어요.");
+    const g = PROFILE.gcal || {};
+    const pick = cals.find(c => c.id === g.calId) || cals.find(c => c.primary) || cals[0];
+    await gcalUse(pick);
     gcalUI();
-    toast("구글 캘린더에 연결했어요. 일정을 넣는 중이에요.");
+    toast("'" + pick.name + "' 캘린더에 연결했어요. 아래에서 다른 캘린더로 바꿀 수 있어요.");
     gcalSync();
   } catch (err) {
     toast("구글 캘린더에 연결하지 못했어요. " + errText(err), true);
@@ -1895,8 +1909,29 @@ function gcalUI() {
   if (!on) { st.textContent = "일정을 내 구글 캘린더에 자동으로 넣어요."; b.textContent = "연결"; b.className = "opt go"; b.dataset.act = "connect"; }
   else if (gBusy) { st.innerHTML = "<b>넣는 중…</b>"; b.textContent = "연결 끊기"; b.className = "opt"; b.dataset.act = "off"; }
   else if (n && !tok) { st.innerHTML = "<b>반영 대기 " + n + "건</b>"; b.textContent = "지금 반영"; b.className = "opt go"; b.dataset.act = "sync"; }
-  else { st.innerHTML = "<b>✓ 연결됨</b> · '🎾 테니스' 캘린더"; b.textContent = "연결 끊기"; b.className = "opt"; b.dataset.act = "off"; }
+  else { st.innerHTML = "<b>✓ 연결됨</b>"; b.textContent = "연결 끊기"; b.className = "opt"; b.dataset.act = "off"; }
+  // 넣을 캘린더 고르기: 목록을 받아 왔으면 고르게, 아니면 이름만
+  const g = gcalCfg(), sel = el("gc-cal"), row = el("gc-calrow");
+  row.hidden = !on;
+  if (on) {
+    const list = GCALS && GCALS.length ? GCALS : [{ id: g.calId, name: g.calName || "고른 캘린더" }];
+    sel.innerHTML = list.map(c => '<option value="' + esc(c.id) + '"' + (c.id === g.calId ? " selected" : "") + ">" + esc(c.name) + (c.primary ? " (기본)" : "") + "</option>").join("");
+    sel.disabled = gBusy;
+  }
 }
+/* 캘린더 목록은 고르려고 누를 때 받아 온다(토큰이 없으면 그 자리에서 받는다) */
+el("gc-cal").addEventListener("pointerdown", () => {
+  if (GCALS) return;
+  (gTokenNow() ? Promise.resolve(1) : gAsk(false)).then(t => t && gcalLoadCals()).then(() => gcalUI()).catch(() => {});
+});
+el("gc-cal").addEventListener("change", () => {
+  const cal = (GCALS || []).find(c => c.id === el("gc-cal").value);
+  if (!cal || cal.id === gcalCfg().calId) return;
+  (gTokenNow() ? Promise.resolve(1) : gAsk(false))
+    .then(t => { if (!t) return; gBusy = true; gcalUI(); return gcalUse(cal); })
+    .then(() => { gBusy = false; gcalUI(); toast("'" + cal.name + "' 캘린더로 옮기는 중이에요."); gcalSync(); })
+    .catch(err => { gBusy = false; gcalUI(); toast("캘린더를 바꾸지 못했어요. " + errText(err), true); });
+});
 el("gc-chip").addEventListener("click", () => {
   gAsk(true, "sync").then(t => { if (t) gcalSync(); }).catch(err => { if (!/popup-closed|cancelled/.test(err && err.code || "")) toast("구글 확인을 받지 못했어요. " + errText(err), true); });
 });
