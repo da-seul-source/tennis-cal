@@ -226,9 +226,11 @@
   .kv span { color: var(--fg2); flex: 0 0 auto; }
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 8px; }
-  .v-share { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
-  .v-share button { height: 44px; border: 0; border-radius: 12px; background: #FEE500; color: #191600; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .v-share button.alt { background: var(--soft); color: var(--fg); font-weight: 500; }
+  .v-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .v-lh .lnk { border: 0; background: none; padding: 4px 2px; font-size: 12px; font-weight: 500; color: var(--accent-text); display: inline-flex; align-items: center; gap: 4px; }
+  .v-lh .lnk svg, .xs svg { width: 14px; height: 14px; }
+  .xs { margin-left: auto; }
+  .xs + .x { margin-left: 0; }
   .v-memo { font-size: 13px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 12px; background: var(--soft); }
   .mypay { border: 0; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 500; }
   .mypay.no { background: transparent; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; }
@@ -347,6 +349,7 @@
         <h2 id="v-title" tabindex="-1" autofocus style="outline: none">일정</h2>
         <div class="v-tags" id="v-tags"></div>
       </div>
+      <button type="button" class="x xs" id="v-share" aria-label="일정 카톡으로 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></button>
       <button type="button" class="x" data-vclose aria-label="닫기">✕</button>
     </div>
     <div class="sh-body" id="v-body"></div>
@@ -968,13 +971,11 @@ function renderDetail() {
     '<div class="kvs">' + kv + '</div>' +
     '<div class="v-sec"><span class="lbl">참석자</span>' + (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div>' +
     '<div class="v-sec"><span class="lbl">비용</span>' + cost + '</div>' +
-    '<div class="v-sec"><span class="lbl">정산</span>' + settle + '</div>' +
-    (ev.memo ? '<div class="v-sec"><span class="lbl">메모</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '') +
-    '<div class="v-sec"><span class="lbl">카톡으로 보내기</span><div class="v-share">' +
-      '<button type="button" data-share="ev"' + (ev.mine && unpaid(ev).length ? ' class="alt"' : '') + '>일정 알림</button>' +
-      (ev.mine && unpaid(ev).length ? '<button type="button" data-share="pay">정산 요청 (' + unpaid(ev).length + '명)</button>' : '') +
-    '</div><small class="hint">공유 창에서 카카오톡을 고르고 보낼 방이나 친구를 골라요.</small></div>';
+    '<div class="v-sec"><div class="v-lh"><span class="lbl">정산</span>' +
+      (ev.mine && unpaid(ev).length ? '<button type="button" class="lnk" data-share="pay"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7\"/><path d=\"M16 6l-4-4-4 4\"/><path d=\"M12 2v13\"/></svg>정산 요청 보내기</button>' : '') + '</div>' + settle + '</div>' +
+    (ev.memo ? '<div class="v-sec"><span class="lbl">메모</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '');
 }
+el("v-share").addEventListener("click", () => { const ev = findEvent(viewId); if (ev) shareOut(shareText(ev, "ev")); });
 /* ---------- 카톡 공유: 공유 창(카카오톡 → 방 고르기), 안 되면 복사 ---------- */
 function unpaid(ev) { return payers(ev).filter(n => ev.paid.indexOf(n) < 0); }
 function shareText(ev, kind) {
