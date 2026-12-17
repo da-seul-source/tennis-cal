@@ -209,6 +209,15 @@
   .switch:checked::after { transform: translateX(18px); }
   .err { font-size: 12px; color: var(--sun); }
   .hint { font-size: 11px; color: var(--fg3); padding-left: 4px; }
+  /* 구글 캘린더 연결 */
+  .gc-row { display: flex; align-items: center; gap: 8px; background: var(--soft); border-radius: 12px; padding: 8px 8px 8px 14px; font-size: 11px; }
+  .gc-row .gc-t { margin-right: auto; color: var(--fg2); }
+  .gc-row .gc-t b { color: var(--tint-fg); font-weight: 500; }
+  .gc-row .opt { height: 28px; padding: 0 12px; background: #fff; }
+  .gc-row .opt.go { background: var(--accent); color: var(--on); }
+  .gc-chip { border: 0; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--tint); color: var(--tint-fg); font-size: 11px; white-space: nowrap; }
+  .gc-chip:not([hidden]) { margin-left: auto; }
+  .gc-chip:not([hidden]) ~ .gear { margin-left: 8px; }
   /* 받는 방법: 종류 · 입력 · 지우기 한 줄씩 */
   .pays { display: flex; flex-direction: column; gap: 6px; }
   .pays:empty { display: none; }
@@ -369,6 +378,7 @@
     <div class="top">
       <h1 class="brand"><svg class="ball" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="#D5E36B"/><path d="M2.6 3.2C5.3 5 5.3 11 2.6 12.8M13.4 3.2C10.7 5 10.7 11 13.4 12.8" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></svg>테니스 캘린더</h1>
       <span class="sync" id="sync" hidden>동기화 중…</span>
+      <button type="button" class="gc-chip" id="gc-chip" hidden>📅 구글 캘린더 반영</button>
       <button type="button" class="gear" id="btn-prof" aria-label="내 캘린더 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
     <div class="seg" role="group" aria-label="보기">
@@ -504,6 +514,7 @@
       <div class="fld"><label for="p-name">이름</label><input id="p-name" type="text" placeholder="정다슬" maxlength="20" autocomplete="off"><small class="hint">참석자 목록에서 '나'로 쓰이는 이름이에요. 다른 사람 캘린더와 똑같이 적어 주세요.</small></div>
       <div class="fld"><span class="lbl">성별</span><div class="gseg" id="p-gender" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-pg="F" aria-pressed="true">여</button><button type="button" data-pg="M" aria-pressed="false">남</button></div></div>
       <div class="fld"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
+      <div class="fld"><span class="lbl">구글 캘린더</span><div class="gc-row"><span class="gc-t" id="gc-state">일정을 내 구글 캘린더에 자동으로 넣어요.</span><button type="button" class="opt go" id="gc-btn">연결</button></div><small class="hint" id="gc-hint">처음 연결할 때 '확인하지 않은 앱' 경고가 뜨면 고급 → 이동을 눌러 주세요. 우리 앱이 만든 '🎾 테니스' 캘린더만 건드려요.</small></div>
       <div class="fld"><span class="lbl">받는 방법 (선택)</span><div class="pays" id="pays-list"></div><div class="chips" id="pays-add"><button type="button" class="opt" data-add="bank">+ 계좌</button><button type="button" class="opt" data-add="toss">+ 토스</button><button type="button" class="opt" data-add="kakao">+ 카카오페이</button><button type="button" class="opt" data-add="text">+ 직접 입력</button></div><small class="hint">정산 요청 카톡 맨 아래에 붙어요. 토스 아이디가 있으면 금액이 채워진 송금 링크도 붙어요.</small></div>
       <div class="fld"><label for="msg-pay">정산 요청 문구</label><textarea id="msg-pay" maxlength="200" rows="2"></textarea></div>
       <div class="fld"><label for="msg-ev">일정 공유 문구</label><textarea id="msg-ev" maxlength="200" rows="2"></textarea><small class="hint">카톡 맨 윗줄(날짜·장소) 바로 아래에 들어가요. 비우면 기본 문구로 나가요.</small></div>
@@ -526,6 +537,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+  reauthenticateWithPopup, reauthenticateWithRedirect,
   onAuthStateChanged, signOut, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-auth.js";
 
@@ -712,8 +724,10 @@ function startSync(uid) {
     events = snap.docs.map(d => normalize(d.id, d.data()))
       .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
     el("sync").hidden = !(snap.metadata.hasPendingWrites);
+    if (!snap.metadata.fromCache) eventsFromServer = true;
     render();
     if (viewId) renderDetail();
+    gcalSoon();
   }, err => toast("일정을 불러오지 못했어요. " + errText(err), true));
 }
 
@@ -1417,6 +1431,7 @@ el("f-del").addEventListener("click", () => {
   }
   b.dataset.confirm = ""; b.textContent = "삭제";
   el("dlg").close();
+  gcalWake();
   deleteDoc(doc(EVENTS, id))
     .then(() => toast("일정을 지웠어요."))
     .catch(err => toast("삭제하지 못했어요. " + errText(err), true));
@@ -1454,6 +1469,7 @@ el("form").addEventListener("submit", e => {
 
   const old = editingId ? findEvent(editingId) : null;
   el("dlg").close();
+  gcalWake();
   selDate = date;
   const d = parse(date);
   view = { y: d.getFullYear(), m: d.getMonth() };
@@ -1580,6 +1596,7 @@ function openProfile(first) {
   el("p-save").textContent = first ? "시작하기" : "저장";
   el("p-acct").textContent = USER ? (USER.email || "") + " 로 로그인했어요." : "";
   fillSetForm(curSet());
+  gcalUI();
   el("p-name").value = PROFILE ? PROFILE.name : (USER && USER.displayName ? USER.displayName.replace(/\s+/g, "") : "");
   el("p-err").hidden = true;
   renderProfile();
@@ -1655,13 +1672,13 @@ function enterApp() {
   render();
 }
 setPersistence(auth, browserLocalPersistence).catch(() => {});
-getRedirectResult(auth).catch(err => gate("login", "로그인하지 못했어요. " + errText(err)));
+getRedirectResult(auth).then(gcalFromRedirect).catch(err => gate("login", "로그인하지 못했어요. " + errText(err)));
 gate("loading");
 onAuthStateChanged(auth, async user => {
   USER = user;
   if (!user) {
     if (unsubEvents) { unsubEvents(); unsubEvents = null; }
-    events = []; PROFILE = null; ME = "";
+    events = []; PROFILE = null; ME = ""; eventsFromServer = false; gcalForget();
     document.body.classList.remove("ready");
     gate("login");
     return;
@@ -1675,6 +1692,7 @@ onAuthStateChanged(auth, async user => {
     return;
   }
   startSync(user.uid);
+  gcalUI();
   if (PROFILE) {
     ME = PROFILE.name; ME_GENDER = PROFILE.gender || "F";
     applyTheme(PROFILE.theme);
@@ -1682,6 +1700,219 @@ onAuthStateChanged(auth, async user => {
   } else {
     openProfile(true);   // 처음 로그인: 이름·성별·테마
   }
+});
+/* ════════════ 구글 캘린더 자동 반영 ════════════
+   우리 일정 → 사용자의 구글 캘린더 '🎾 테니스' (한쪽 방향).
+   권한은 calendar.app.created: 앱이 만든 캘린더와 그 안의 일정만 만질 수 있다.
+   일정 목록이 바뀔 때마다 구글 쪽과 비교해서 달라진 것만 넣고/고치고/지운다.
+   무엇을 넣었는지는 users/{uid}.gcal.synced 에 { 일정id: 내용 지문 } 으로 기억한다(기기끼리 공유).
+   구글 토큰은 1시간짜리라 이 탭(sessionStorage)에만 두고, 만료되면 버튼을 눌러 다시 받는다. */
+const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
+const GCAL_API = "https://www.googleapis.com/calendar/v3/";
+let eventsFromServer = false;   // 서버에서 한 번은 받아 왔는지 (캐시만 보고 지우면 안 된다)
+let GTOK = null;                // { t: 토큰, exp: 만료 시각 }
+let gBusy = false, gAgain = false, gTimer = 0, gErrShown = false;
+try { GTOK = JSON.parse(sessionStorage.getItem("tc-gtok") || "null"); } catch (e) {}
+function gcalCfg() { return (PROFILE && PROFILE.gcal) || null; }
+function gcalOn() { const g = gcalCfg(); return !!(g && g.on && g.calId); }
+function gTokenNow() { return GTOK && GTOK.u === (USER && USER.uid) && GTOK.exp > Date.now() + 60000 ? GTOK.t : null; }
+function gKeep(t) {
+  GTOK = t ? { t: t, exp: Date.now() + 55 * 60000, u: USER && USER.uid } : null;
+  try { t ? sessionStorage.setItem("tc-gtok", JSON.stringify(GTOK)) : sessionStorage.removeItem("tc-gtok"); } catch (e) {}
+}
+function gcalForget() { gKeep(null); gcalUI(); }
+function gProvider() {
+  const p = new GoogleAuthProvider();
+  p.addScope(GCAL_SCOPE);
+  p.setCustomParameters(USER && USER.email ? { login_hint: USER.email } : {});
+  return p;
+}
+/* 구글 확인 창을 띄워 토큰을 받는다. 반드시 버튼을 누른 그 순간에 불러야 팝업이 안 막힌다.
+   redirect: 팝업이 안 되는 환경(아이폰 홈 화면 앱)에서는 페이지를 넘겨서라도 받는다 */
+async function gAsk(redirect, after) {
+  try {
+    const res = await reauthenticateWithPopup(auth.currentUser, gProvider());
+    const c = GoogleAuthProvider.credentialFromResult(res);
+    if (!c || !c.accessToken) throw new Error("no-token");
+    gKeep(c.accessToken);
+    return c.accessToken;
+  } catch (err) {
+    const code = err && err.code || "";
+    if (redirect && /popup-blocked|operation-not-supported|web-storage-unsupported/.test(code)) {
+      try { sessionStorage.setItem("tc-gafter", after || "sync"); } catch (e) {}
+      await reauthenticateWithRedirect(auth.currentUser, gProvider());
+      return null;
+    }
+    throw err;
+  }
+}
+async function gcalFromRedirect(res) {
+  let after = "";
+  try { after = sessionStorage.getItem("tc-gafter") || ""; sessionStorage.removeItem("tc-gafter"); } catch (e) {}
+  if (!res || !after) return;
+  const c = GoogleAuthProvider.credentialFromResult(res);
+  if (!c || !c.accessToken) return;
+  gKeep(c.accessToken);
+  // 프로필을 다 불러온 뒤에 이어서 한다
+  const go = () => (PROFILE ? (after === "connect" ? gcalConnectRest() : gcalSync()) : setTimeout(go, 300));
+  go();
+}
+async function gapi(method, path, body) {
+  const t = gTokenNow();
+  if (!t) { const e = new Error("auth"); e.auth = true; throw e; }
+  const r = await fetch(GCAL_API + path, {
+    method: method,
+    headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (r.status === 401) { gKeep(null); const e = new Error("auth"); e.auth = true; throw e; }
+  if (r.status === 204) return null;
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error((j && j.error && j.error.message) || ("HTTP " + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+/* 구글 일정 id: 영소문자 a~v 와 숫자만 된다 → 우리 id 를 16진수로 */
+function gId(id) { return "tc" + Array.from(new TextEncoder().encode(id)).map(b => b.toString(16).padStart(2, "0")).join(""); }
+function dayAfter(key) { const d = parse(key); d.setDate(d.getDate() + 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function plus2h(t) { const [h, m] = t.split(":").map(Number); const x = Math.min(h * 60 + m + 120, 23 * 60 + 59); return String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(x % 60).padStart(2, "0"); }
+function gBody(ev) {
+  const club = ev.kind === "club";
+  const where = (ev.place || "장소 미정") + (ev.court ? " " + ev.court + (/^\d+$/.test(ev.court) ? "번" : "") : "");
+  let start, end;
+  if (ev.start) {
+    const et = ev.end || plus2h(ev.start);
+    start = { dateTime: ev.date + "T" + ev.start + ":00", timeZone: "Asia/Seoul" };
+    end = { dateTime: (et <= ev.start ? dayAfter(ev.date) : ev.date) + "T" + et + ":00", timeZone: "Asia/Seoul" };
+  } else {
+    start = { date: ev.date }; end = { date: dayAfter(ev.date) };
+  }
+  const names = sortFM(ev.ins).map(p => p.name), cap = ev.capF + ev.capM;
+  const d = [];
+  if (names.length) d.push("👥 참석 (" + (cap ? names.length + "/" + cap : names.length + "명") + ") " + names.join(", "));
+  if (club && ev.host) d.push("주최: " + ev.host);
+  if (!club && ev.hosts.length) d.push("예약자: " + ev.hosts.join(", "));
+  if (ev.memo) d.push("", ev.memo);
+  d.push("", "테니스 캘린더에서 자동으로 넣은 일정이에요. 고치려면 앱에서 고쳐 주세요.", location.origin + location.pathname);
+  return {
+    summary: "🎾 " + (club && ev.clubTag ? ev.clubTag + " " : "") + where,
+    location: ev.place || "", description: d.join("\n"), start: start, end: end, status: "confirmed"
+  };
+}
+function gHash(o) { const s = JSON.stringify(o); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + s.length.toString(36); }
+async function gUpsert(calId, ev, body) {
+  const path = "calendars/" + encodeURIComponent(calId) + "/events/" + gId(ev.id);
+  try { await gapi("PUT", path, body); }
+  catch (err) {
+    if (err.status !== 404) throw err;
+    try { await gapi("POST", "calendars/" + encodeURIComponent(calId) + "/events", Object.assign({ id: gId(ev.id) }, body)); }
+    catch (e2) { if (e2.status === 404) e2.noCal = true; throw e2; }
+  }
+}
+function gPlan() {
+  const g = gcalCfg(), synced = (g && g.synced) || {}, want = {};
+  events.forEach(ev => { want[ev.id] = gHash(gBody(ev)); });
+  return {
+    want: want,
+    ups: events.filter(ev => synced[ev.id] !== want[ev.id]),
+    dels: Object.keys(synced).filter(id => !(id in want))
+  };
+}
+function gcalSoon() { clearTimeout(gTimer); gTimer = setTimeout(gcalSync, 800); }
+/* 저장·삭제 버튼을 누를 때: 토큰이 만료됐으면 그 자리에서 다시 받는다(팝업만, 페이지 이동 없음) */
+function gcalWake() {
+  if (!gcalOn() || gTokenNow()) return;
+  gAsk(false).then(() => gcalSoon()).catch(() => gcalUI());
+}
+async function gcalSync() {
+  if (!gcalOn() || !USER || !eventsFromServer) { gcalUI(); return; }
+  if (gBusy) { gAgain = true; return; }
+  if (!gTokenNow()) { gcalUI(); return; }
+  const g = gcalCfg(), plan = gPlan();
+  if (!plan.ups.length && !plan.dels.length) { gcalUI(); return; }
+  gBusy = true; gcalUI();
+  const synced = Object.assign({}, g.synced || {});
+  try {
+    const queue = plan.ups.slice();
+    const worker = async () => {
+      while (queue.length) {
+        const ev = queue.shift(), body = gBody(ev);
+        await gUpsert(g.calId, ev, body);
+        synced[ev.id] = gHash(body);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    for (const id of plan.dels) {
+      try { await gapi("DELETE", "calendars/" + encodeURIComponent(g.calId) + "/events/" + gId(id)); }
+      catch (err) { if (err.status !== 404 && err.status !== 410) throw err; }
+      delete synced[id];
+    }
+    gErrShown = false;
+  } catch (err) {
+    if (err.noCal) {   // 구글에서 '🎾 테니스' 캘린더를 지웠다 → 새로 만들고 처음부터
+      g.calId = ""; g.synced = {};
+      try { await gcalMakeCal(); gAgain = true; } catch (e) {}   // 새 캘린더 객체라 아래에서 옛 기록은 안 쓴다
+    } else if (!err.auth && !gErrShown) { gErrShown = true; toast("구글 캘린더에 반영하지 못했어요. " + errText(err), true); }
+  } finally {
+    if (gcalCfg() === g && g.calId) {
+      g.synced = synced;
+      updateDoc(doc(db, "users", USER.uid), { "gcal.synced": synced }).catch(() => {});
+    }
+    gBusy = false; gcalUI();
+    if (gAgain) { gAgain = false; gcalSoon(); }
+  }
+}
+async function gcalMakeCal() {
+  const g = PROFILE.gcal = Object.assign({ on: true, calId: "", synced: {} }, PROFILE.gcal || {});
+  if (g.calId) {
+    try { await gapi("GET", "calendars/" + encodeURIComponent(g.calId)); }
+    catch (err) { if (err.status === 404 || err.status === 403) { g.calId = ""; g.synced = {}; } else throw err; }
+  }
+  if (!g.calId) {
+    const c = await gapi("POST", "calendars", { summary: "🎾 테니스", description: "테니스 캘린더에서 자동으로 넣는 일정", timeZone: "Asia/Seoul" });
+    g.calId = c.id; g.synced = {};
+  }
+  g.on = true;
+  await setDoc(doc(db, "users", USER.uid), { gcal: { on: true, calId: g.calId, synced: g.synced } }, { merge: true });
+}
+async function gcalConnectRest() {
+  try {
+    await gcalMakeCal();
+    gcalUI();
+    toast("구글 캘린더에 연결했어요. 일정을 넣는 중이에요.");
+    gcalSync();
+  } catch (err) {
+    toast("구글 캘린더에 연결하지 못했어요. " + errText(err), true);
+    gcalUI();
+  }
+}
+function gcalUI() {
+  const on = gcalOn(), tok = !!gTokenNow();
+  const n = on && eventsFromServer ? (() => { const p = gPlan(); return p.ups.length + p.dels.length; })() : 0;
+  const chip = el("gc-chip");
+  chip.hidden = !(on && !tok && n > 0 && !gBusy);
+  chip.textContent = "📅 구글 캘린더 반영 " + n;
+  const st = el("gc-state"), b = el("gc-btn");
+  if (!on) { st.textContent = "일정을 내 구글 캘린더에 자동으로 넣어요."; b.textContent = "연결"; b.className = "opt go"; b.dataset.act = "connect"; }
+  else if (gBusy) { st.innerHTML = "<b>넣는 중…</b>"; b.textContent = "연결 끊기"; b.className = "opt"; b.dataset.act = "off"; }
+  else if (n && !tok) { st.innerHTML = "<b>반영 대기 " + n + "건</b>"; b.textContent = "지금 반영"; b.className = "opt go"; b.dataset.act = "sync"; }
+  else { st.innerHTML = "<b>✓ 연결됨</b> · '🎾 테니스' 캘린더"; b.textContent = "연결 끊기"; b.className = "opt"; b.dataset.act = "off"; }
+}
+el("gc-chip").addEventListener("click", () => {
+  gAsk(true, "sync").then(t => { if (t) gcalSync(); }).catch(err => { if (!/popup-closed|cancelled/.test(err && err.code || "")) toast("구글 확인을 받지 못했어요. " + errText(err), true); });
+});
+el("gc-btn").addEventListener("click", () => {
+  const act = el("gc-btn").dataset.act;
+  if (act === "off") {
+    if (!confirm("구글 캘린더 자동 반영을 끌까요?\n이미 들어간 일정은 구글 캘린더에 그대로 남아요.")) return;
+    PROFILE.gcal = Object.assign({}, PROFILE.gcal, { on: false });
+    updateDoc(doc(db, "users", USER.uid), { "gcal.on": false }).catch(() => {});
+    gcalUI(); toast("구글 캘린더 반영을 껐어요.");
+    return;
+  }
+  const after = act === "connect" ? "connect" : "sync";
+  gAsk(true, after)
+    .then(t => { if (!t) return; return after === "connect" ? gcalConnectRest() : gcalSync(); })
+    .catch(err => { if (!/popup-closed|cancelled/.test(err && err.code || "")) toast("구글 확인을 받지 못했어요. " + errText(err), true); });
 });
 /* ---------- 새 버전 자동 새로고침 ----------
    홈 화면 앱은 예전 화면을 붙잡고 있기 쉽다. 열 때마다(그리고 다시 볼 때마다) 서버의 페이지와
