@@ -226,6 +226,9 @@
   .kv span { color: var(--fg2); flex: 0 0 auto; }
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 8px; }
+  .v-share { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+  .v-share button { height: 44px; border: 0; border-radius: 12px; background: #FEE500; color: #191600; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .v-share button.alt { background: var(--soft); color: var(--fg); font-weight: 500; }
   .v-memo { font-size: 13px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 12px; background: var(--soft); }
   .mypay { border: 0; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 500; }
   .mypay.no { background: transparent; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; }
@@ -457,6 +460,7 @@
     <div class="sh-body">
       <p class="prof-acct" id="p-acct"></p>
       <div class="fld"><label for="p-name">이름</label><input id="p-name" type="text" placeholder="정다슬" maxlength="20" autocomplete="off"><small class="hint">참석자 목록에서 '나'로 쓰이는 이름이에요. 다른 사람 캘린더와 똑같이 적어 주세요.</small></div>
+      <div class="fld"><label for="p-bank">정산 받을 계좌 (선택)</label><input id="p-bank" type="text" placeholder="카카오뱅크 3333-00-0000000 정다슬" maxlength="60" autocomplete="off"><small class="hint">카톡으로 정산 요청을 보낼 때 아래에 붙어요.</small></div>
       <div class="fld"><span class="lbl">성별</span><div class="gseg" id="p-gender" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-pg="F" aria-pressed="true">여</button><button type="button" data-pg="M" aria-pressed="false">남</button></div></div>
       <div class="fld"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
       <p class="err" id="p-err" hidden></p>
@@ -965,11 +969,48 @@ function renderDetail() {
     '<div class="v-sec"><span class="lbl">참석자</span>' + (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div>' +
     '<div class="v-sec"><span class="lbl">비용</span>' + cost + '</div>' +
     '<div class="v-sec"><span class="lbl">정산</span>' + settle + '</div>' +
-    (ev.memo ? '<div class="v-sec"><span class="lbl">메모</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '');
+    (ev.memo ? '<div class="v-sec"><span class="lbl">메모</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '') +
+    '<div class="v-sec"><span class="lbl">카톡으로 보내기</span><div class="v-share">' +
+      '<button type="button" data-share="ev"' + (ev.mine && unpaid(ev).length ? ' class="alt"' : '') + '>일정 알림</button>' +
+      (ev.mine && unpaid(ev).length ? '<button type="button" data-share="pay">정산 요청 (' + unpaid(ev).length + '명)</button>' : '') +
+    '</div><small class="hint">공유 창에서 카카오톡을 고르고 보낼 방이나 친구를 골라요.</small></div>';
+}
+/* ---------- 카톡 공유: 공유 창(카카오톡 → 방 고르기), 안 되면 복사 ---------- */
+function unpaid(ev) { return payers(ev).filter(n => ev.paid.indexOf(n) < 0); }
+function shareText(ev, kind) {
+  const title = (ev.place || "장소 미정") + (ev.court ? " " + ev.court : "");
+  const when = dateShort(ev.date) + " " + (ev.start || "") + (ev.end ? "–" + ev.end : "");
+  if (kind === "pay") {
+    const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
+    const L = ["🎾 " + dateShort(ev.date) + " " + title + " 정산 부탁해요!"];
+    if (s.total && s.n) {
+      L.push("코트비 " + won(ev.courtFee * s.courts) + (s.nb ? " + 캔볼 " + won(ev.ballPrice * s.nb) : "") + " ÷ " + s.n + "명 = 1인 " + won(s.per));
+    }
+    L.push("");
+    unpaid(ev).forEach(n => L.push("· " + n + (s.total ? " " + won(Math.max(0, s.due(n))) : "")));
+    if (PROFILE && PROFILE.bank) L.push("", "💳 " + PROFILE.bank);
+    return L.join("\n");
+  }
+  const L = ["🎾 " + when, title + (ev.type && ev.type !== "교류전" ? " · " + ev.type : "")];
+  if (ev.names.length) L.push("참석: " + sortFM(ev.ins).map(p => p.name).join(", "));
+  const cap = ev.capF + ev.capM;
+  if (cap && isShort(ev)) L.push("빈자리: " + shortText(ev).replace(/\s*부족$/, ""));
+  if (ev.memo) L.push("", ev.memo);
+  return L.join("\n");
+}
+async function shareOut(text) {
+  if (navigator.share) {
+    try { await navigator.share({ text: text }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(text); toast("복사했어요. 카톡에 붙여넣어 보내요."); }
+  catch (e) { toast("공유하지 못했어요.", true); }
 }
 el("v-body").addEventListener("click", e => {
   const ev = findEvent(viewId);
   if (!ev) return;
+  const sh = e.target.closest("[data-share]");
+  if (sh) { shareOut(shareText(ev, sh.dataset.share)); return; }
   const b = e.target.closest("[data-vpay]");
   if (b) { togglePaid(ev, b.dataset.vpay); return; }
   if (e.target.closest("[data-vmypay]")) toggleMyPaid(ev);
@@ -1402,6 +1443,7 @@ function openProfile(first) {
   el("p-logout").hidden = first;
   el("p-save").textContent = first ? "시작하기" : "저장";
   el("p-acct").textContent = USER ? (USER.email || "") + " 로 로그인했어요." : "";
+  el("p-bank").value = PROFILE && PROFILE.bank ? PROFILE.bank : "";
   el("p-name").value = PROFILE ? PROFILE.name : (USER && USER.displayName ? USER.displayName.replace(/\s+/g, "") : "");
   el("p-err").hidden = true;
   renderProfile();
@@ -1430,7 +1472,7 @@ el("prof-form").addEventListener("submit", async e => {
   const btn = el("p-save"); btn.disabled = true;
   try {
     const oldName = PROFILE ? PROFILE.name : "";
-    const prof = { name: name, gender: P.gender, theme: P.theme, email: USER.email || "", updatedAt: Date.now() };
+    const prof = { name: name, gender: P.gender, theme: P.theme, bank: str(el("p-bank").value), email: USER.email || "", updatedAt: Date.now() };
     if (!PROFILE) prof.createdAt = Date.now();
     await setDoc(doc(db, "users", USER.uid), prof, { merge: true });
     PROFILE = Object.assign({}, PROFILE || {}, prof);
