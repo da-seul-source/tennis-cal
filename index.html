@@ -978,25 +978,28 @@ function renderDetail() {
 el("v-share").addEventListener("click", () => { const ev = findEvent(viewId); if (ev) shareOut(shareText(ev, "ev")); });
 /* ---------- 카톡 공유: 공유 창(카카오톡 → 방 고르기), 안 되면 복사 ---------- */
 function unpaid(ev) { return payers(ev).filter(n => ev.paid.indexOf(n) < 0); }
+/* 카톡용 짧은 이름: 세 글자 한글 이름은 성을 뺀다 (정다슬 → 다슬) */
+function nick(n) { return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n; }
+function hourText(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return h + "시" + (m ? " " + m + "분" : ""); }
 function shareText(ev, kind) {
-  const title = (ev.place || "장소 미정") + (ev.court ? " " + ev.court : "");
-  const when = dateShort(ev.date) + " " + (ev.start || "") + (ev.end ? "–" + ev.end : "");
+  const place = (ev.place || "장소 미정") + (ev.court ? " " + ev.court : "");
+  const day = dateShort(ev.date);
+  const L = [];
   if (kind === "pay") {
     const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
-    const L = ["🎾 " + dateShort(ev.date) + " " + title + " 정산 부탁해요!"];
-    if (s.total && s.n) {
-      L.push("코트비 " + won(ev.courtFee * s.courts) + (s.nb ? " + 캔볼 " + won(ev.ballPrice * s.nb) : "") + " ÷ " + s.n + "명 = 1인 " + won(s.per));
-    }
-    L.push("");
-    unpaid(ev).forEach(n => L.push("· " + n + (s.total ? " " + won(Math.max(0, s.due(n))) : "")));
-    if (PROFILE && PROFILE.bank) L.push("", "💳 " + PROFILE.bank);
+    L.push("🎾 정산 요청 🎾", "- 장소 : " + place, "- 일정 : " + day);
+    if (s.total && s.n) L.push("- 1인 : " + won(s.per) + " (코트비 " + won(ev.courtFee * s.courts) + (s.nb ? " + 캔볼 " + won(ev.ballPrice * s.nb) : "") + ", " + s.n + "명)");
+    L.push("- 아직 : " + unpaid(ev).map(n => nick(n) + (s.total ? " " + won(Math.max(0, s.due(n))) : "")).join(", "));
+    if (PROFILE && PROFILE.bank) L.push("- 계좌 : " + PROFILE.bank);
     return L.join("\n");
   }
-  const L = ["🎾 " + when, title + (ev.type && ev.type !== "교류전" ? " · " + ev.type : "")];
-  if (ev.names.length) L.push("참석: " + sortFM(ev.ins).map(p => p.name).join(", "));
+  const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
   const cap = ev.capF + ev.capM;
-  if (cap && isShort(ev)) L.push("빈자리: " + shortText(ev).replace(/\s*부족$/, ""));
-  if (ev.memo) L.push("", ev.memo);
+  const open = cap ? Math.max(0, cap - ev.names.length) : 0;
+  const ppl = sortFM(ev.ins).map(p => nick(p.name)).concat(Array(open).fill("(미정)"));
+  L.push("🎾 일정 공유 🎾", "- 장소 : " + place, "- 일정 : " + day + (time ? " " + time : ""));
+  if (ppl.length) L.push("- 참석자 : " + ppl.join(", "));
+  if (ev.memo) ev.memo.split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(x => L.push("- " + x));
   return L.join("\n");
 }
 async function shareOut(text) {
