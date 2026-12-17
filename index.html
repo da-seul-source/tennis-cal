@@ -399,7 +399,6 @@
           <div class="capbox"><span>여자</span><div class="stepper"><button type="button" data-cap="F-1" aria-label="여자 줄이기">−</button><output id="f-capf">0</output><button type="button" data-cap="F1" aria-label="여자 늘리기">+</button></div></div>
           <div class="capbox"><span>남자</span><div class="stepper"><button type="button" data-cap="M-1" aria-label="남자 줄이기">−</button><output id="f-capm">0</output><button type="button" data-cap="M1" aria-label="남자 늘리기">+</button></div></div>
         </div>
-        <small class="hint">둘 다 0이면 제한 없음. 남는 자리는 카드에 빈자리로 보여요.</small>
       </div>
       <div class="fld">
         <span class="lbl">참석자</span>
@@ -412,14 +411,14 @@
           <button type="button" class="btn" id="f-add">추가</button>
         </div>
         <div class="people" id="f-people"></div>
-        <small class="hint" id="f-people-hint">여/남을 누르면 바뀌어요.</small>
+        <small class="hint" id="f-people-hint" hidden>여/남을 누르면 바뀌어요.</small>
       </div>
 
       <div class="fld">
         <span class="lbl" id="f-host-lbl">예약자</span>
         <div class="chips" id="f-host"></div>
         <input id="f-host-text" type="text" placeholder="클럽이나 주최한 사람 이름" maxlength="30" autocomplete="off" hidden>
-        <small class="hint" id="f-host-hint">나를 고르면 내 코트예요. 참석자별로 정산 받았는지 체크해요.</small>
+        <small class="hint" id="f-host-hint" hidden>나를 고르면 내 코트예요. 참석자별로 정산 받았는지 체크해요.</small>
       </div>
       <div class="fld" id="f-owner-fld">
         <span class="lbl">캔볼 가져오는 사람</span>
@@ -972,9 +971,8 @@ function renderDetail() {
   el("v-body").innerHTML =
     '<div class="kvs">' + kv + '</div>' +
     '<div class="v-sec"><span class="lbl">참석자</span>' + (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div>' +
-    '<div class="v-sec"><span class="lbl">비용</span>' + cost + '</div>' +
     '<div class="v-sec"><div class="v-lh"><span class="lbl">정산</span>' +
-      (ev.mine && unpaid(ev).length ? '<button type="button" class="lnk" data-share="pay"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9l-1 3.6c-.1.3.3.6.6.4l4.3-2.9c.3 0 .6.1.9.1 5 0 9-3.1 9-7s-4-7.1-9-7.1z\"/></svg>정산 요청</button>' : '') + '</div>' + settle + '</div>' +
+      (ev.mine && unpaid(ev).length ? '<button type="button" class="lnk" data-share="pay"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9l-1 3.6c-.1.3.3.6.6.4l4.3-2.9c.3 0 .6.1.9.1 5 0 9-3.1 9-7s-4-7.1-9-7.1z\"/></svg>정산 요청</button>' : '') + '</div>' + (ev.mine ? cost : '') + settle + '</div>' +
     (ev.memo ? '<div class="v-sec"><span class="lbl">메모</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '');
 }
 el("v-share").addEventListener("click", () => { const ev = findEvent(viewId); if (ev) shareOut(shareText(ev, "ev")); });
@@ -1124,7 +1122,6 @@ function renderSettle() {
     const d = s.net(n);
     h += '<div class="note">' + subj(n) + ' ' + (d >= 0 ? won(d) + " 받아요." : won(-d) + " 내요.") + ' (코트비' + (owners.indexOf(n) >= 0 && bp ? "·캔볼" : "") + '에서 자기 몫을 뺀 돈)</div>';
   });
-  if (!entry) h += '<div class="note">참석 인원으로 나눠 10원 단위로 올려요.</div>';
   el("f-ledger").innerHTML = h;
 
   // 내 코트: 사람별 받을 돈 + 받음 체크 / 남 코트: 내 정산 완료 스위치
