@@ -996,7 +996,7 @@ function shareText(ev, kind) {
   const cap = ev.capF + ev.capM;
   const open = cap ? Math.max(0, cap - ev.names.length) : 0;
   const ppl = sortFM(ev.ins).map(p => nick(p.name)).concat(Array(open).fill("미정"));
-  L.push("🎾 일정 공유 🎾", "- 장소 : " + place, "- 일정 : " + day + (time ? " " + time : ""));
+  L.push("🎾 " + day.replace("(", " (") + " " + (ev.place || "테니스") + " 일정 공유 🎾", "- 장소 : " + place, "- 일정 : " + day + (time ? " " + time : ""));
   if (ppl.length) L.push("- 참석자 : 총 " + ppl.length + "명 (" + ppl.join(", ") + ")");
   if (ev.memo) ev.memo.split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(x => L.push("- " + x));
   return L.join("\n");
