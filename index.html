@@ -987,9 +987,8 @@ function shareText(ev, kind) {
   const L = [];
   if (kind === "pay") {
     const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
-    L.push("🎾 정산 요청 🎾", "- 장소 : " + place, "- 일정 : " + day);
-    if (s.total && s.n) L.push("- 1인 : " + won(s.per) + " (코트비 " + won(ev.courtFee * s.courts) + (s.nb ? " + 캔볼 " + won(ev.ballPrice * s.nb) : "") + ", " + s.n + "명)");
-    L.push("- 아직 : " + unpaid(ev).map(n => nick(n) + (s.total ? " " + won(Math.max(0, s.due(n))) : "")).join(", "));
+    L.push("🎾 " + day.replace("(", " (") + " " + (ev.place || "테니스") + " 정산 요청 🎾");
+    if (s.total && s.n) L.push("- " + won(s.per) + " / 인");
     if (PROFILE && PROFILE.bank) L.push("- 계좌 : " + PROFILE.bank);
     return L.join("\n");
   }
