@@ -230,6 +230,7 @@
   .v-lh .lnk { border: 0; background: none; padding: 4px 2px; font-size: 12px; font-weight: 500; color: var(--accent-text); display: inline-flex; align-items: center; gap: 4px; }
   .v-lh .lnk svg, .xs svg { width: 14px; height: 14px; }
   .xs { margin-left: auto; }
+  .opt.plus { padding: 0; width: 36px; min-width: 36px; font-size: 17px; line-height: 1; }
   .xs svg { width: 16px; height: 16px; }
   .v-lh .lnk svg { color: #3A1D1D; background: #FEE500; border-radius: 50%; padding: 2px; width: 18px; height: 18px; }
   .xs + .x { margin-left: 0; }
@@ -1074,7 +1075,7 @@ function pickChips(boxId, key, values, extra) {
     (n === ME ? "나" : esc(n)) + '</button>').join("") + (extra || "");
 }
 function renderRoles() {
-  pickChips("f-host", "host", F.hosts, '<button type="button" class="opt" data-other aria-pressed="' + F.other + '">+ 다른 사람</button>');
+  pickChips("f-host", "host", F.hosts, '<button type="button" class="opt plus" data-other aria-pressed="' + F.other + '" aria-label="다른 사람 (양도해준 사람)" title="다른 사람">+</button>');
   pickChips("f-owner", "owner", F.owners, "");
   if (F.kind !== "club") el("f-host-text").hidden = !F.other;
 }
