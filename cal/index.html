@@ -1797,7 +1797,7 @@ el("prof-form").addEventListener("submit", async e => {
   const btn = el("p-save"); btn.disabled = true;
   try {
     const oldName = PROFILE ? PROFILE.name : "";
-    const prof = { name: name, gender: P.gender, theme: P.theme, ...readSetForm(), bank: "", toss: "", email: USER.email || "", updatedAt: Date.now() };
+    const prof = { name: name, gender: P.gender, theme: P.theme, ...readSetForm(), bank: "", toss: "", email: "", updatedAt: Date.now() };   // 이메일은 구글 로그인이 이미 갖고 있어서 따로 저장하지 않는다(예전에 저장한 것도 비운다)
     if (!PROFILE) prof.createdAt = Date.now();
     await setDoc(doc(db, "users", USER.uid), prof, { merge: true });
     PROFILE = Object.assign({}, PROFILE || {}, prof);
