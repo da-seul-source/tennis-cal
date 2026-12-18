@@ -125,7 +125,7 @@
   .ban[hidden] { display: none; }
   .ban-ic { flex: none; width: 20px; display: grid; place-items: center; font-size: 18px; line-height: 1; }
   .ban-ic svg { width: 18px; height: 18px; }
-  .ban-t { min-width: 0; }
+  .ban-t { flex: 1; min-width: 0; }   /* 글이 남는 칸을 다 차지해서 버튼·닫기(✕)는 늘 오른쪽 끝 */
   .ban-t b { display: block; font-size: 13px; font-weight: 700; }
   .ban-t small { font-size: 12px; opacity: .8; }
   .ban .go { margin-left: auto; flex: none; height: 32px; padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); font-size: 12px; font-weight: 700; white-space: nowrap; }
