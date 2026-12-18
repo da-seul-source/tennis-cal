@@ -40,11 +40,9 @@
   dialog::backdrop { background: rgba(31, 35, 41, .35); }
   /* 모달은 상태바·홈 막대를 뺀 '보이는 영역' 한가운데에, 위아래 36px씩 띄워서 둔다 */
   dialog[open] { position: fixed; inset: auto 0 auto 0; margin: 0 auto; top: calc(var(--app-top, 0px) + env(safe-area-inset-top, 0px) + (var(--app-h, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2); transform: translateY(-50%); }
-  /* 키보드가 올라온 동안: 시트를 키보드 위 화면 전체로 펼치고, 아래 버튼 줄은 잠깐 숨긴다(키보드를 닫으면 다시 보임) */
-  html.kb dialog[open] { width: 100vw; top: var(--app-top, 0px); transform: none; }
-  html.kb dialog[open] .sheet { height: var(--app-h); max-height: none; border-radius: 0; box-shadow: none; }
-  html.kb dialog[open] .sh-head { padding: 12px 20px 8px; }
-  html.kb dialog[open] .sh-foot { display: none; }
+  /* 키보드가 올라온 동안: 모양은 그대로, 키보드 위 남은 공간 가운데에 맞춰 작아지기만 한다 (상태바·홈 막대는 키보드가 가리므로 여백만 12px) */
+  html.kb dialog[open] { top: calc(var(--app-top, 0px) + var(--app-h, 100dvh) / 2); }
+  html.kb dialog[open] .sheet { max-height: calc(var(--app-h, 100dvh) - 24px); }
   /* 팝업이 떠 있는 동안 뒤 화면이 스크롤되지 않게 한다.
      뒤가 스크롤되면 사파리 주소창이 접혔다 펴지면서 화면 높이가 바뀌고, 팝업이 커졌다 작아졌다 한다 */
   html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; overscroll-behavior: none; }
