@@ -1401,6 +1401,7 @@ function onPeopleClick(e) {
   F.people = F.people.filter(p => p.id !== b.dataset.rm);
   if (gone) {
     F.paid = F.paid.filter(n => n !== gone.name);
+    if (F.sent) F.sent = F.sent.filter(n => n !== gone.name);   // 같은 이름을 다시 넣어도 예전 '보냄'이 따라오지 않게
     F.hosts = F.hosts.filter(n => n !== gone.name);
     F.owners = F.owners.filter(n => n !== gone.name);
   }
