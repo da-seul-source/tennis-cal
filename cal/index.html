@@ -96,7 +96,7 @@
   .gc-chip .gci { margin-right: 0; }
   .gc-chip.busy { background: var(--soft); color: var(--fg2); }
   .gc-chip { border: 0; height: 28px; padding: 0 10px; border-radius: 999px; background: #FDECEC; color: #C5221F; font-size: 11px; font-weight: 500; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
-  /* 받는 방법: 종류 · 입력 · 지우기 한 줄씩 */
+  /* 정산 받는 방법: 종류 · 입력 · 지우기 한 줄씩 */
   .pays { display: flex; flex-direction: column; gap: 6px; }
   .pays:empty { display: none; }
   .payset { display: flex; align-items: center; gap: 8px; }
@@ -391,7 +391,7 @@
       <p>탈퇴하면 이 계정의 기록이 <b>모두 지워지고 되돌릴 수 없어요.</b></p>
       <ul>
         <li>일정 <b id="del-n">0</b>개와 참석자·정산 기록</li>
-        <li>이름, 받는 방법, 카톡 문구 같은 설정</li>
+        <li>이름, 정산 받는 방법, 카톡 문구 같은 설정</li>
       </ul>
       <p class="del-gc" id="del-gc" hidden>구글 캘린더에 이미 넣은 일정은 지우지 않고 그대로 둬요.</p>
       <p class="del-how">본인 확인을 위해 구글 계정을 한 번 더 골라요.</p>
@@ -451,7 +451,7 @@
       <div class="fld"><span class="lbl">성별</span><div class="gseg" id="p-gender" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-pg="F" aria-pressed="true">여</button><button type="button" data-pg="M" aria-pressed="false">남</button></div></div>
       <div class="fld"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
       <div class="fld" id="p-gc"><span class="lbl">구글 캘린더</span><div class="gc-row"><span class="gc-t" id="gc-state">일정을 내 구글 캘린더에 자동으로 넣어요.</span><button type="button" class="opt go" id="gc-btn">연결</button></div><div class="gc-row" id="gc-calrow" hidden><span class="gc-t">넣을 캘린더</span><select id="gc-cal" class="gc-sel" aria-label="넣을 구글 캘린더"></select></div><small class="hint" id="gc-hint">처음 연결할 때 '확인하지 않은 앱' 경고가 뜨면 고급 → 이동을 눌러 주세요. 앱에서 넣은 일정만 고치고 지워요.</small></div>
-      <div class="fld"><span class="lbl">받는 방법 (선택)</span><div class="pays" id="pays-list"></div><div class="chips" id="pays-add"><button type="button" class="opt" data-add="bank">+ 계좌</button><button type="button" class="opt" data-add="kakao">+ 카카오페이</button><button type="button" class="opt" data-add="text">+ 직접 입력</button></div><small class="hint">정산 요청 카톡 맨 아래에 붙어요.</small></div>
+      <div class="fld"><span class="lbl">정산 받는 방법 (선택)</span><div class="pays" id="pays-list"></div><div class="chips" id="pays-add"><button type="button" class="opt" data-add="bank">+ 계좌</button><button type="button" class="opt" data-add="kakao">+ 카카오페이</button><button type="button" class="opt" data-add="text">+ 직접 입력</button></div><small class="hint">정산 요청 카톡 맨 아래에 붙어요.</small></div>
       <div class="fld"><label for="msg-pay">정산 요청 문구</label><textarea id="msg-pay" maxlength="200" rows="2"></textarea></div>
       <div class="fld"><label for="msg-ev">일정 공유 문구</label><textarea id="msg-ev" maxlength="200" rows="2"></textarea><small class="hint">카톡 맨 윗줄(날짜·장소) 바로 아래에 들어가요. 비우면 기본 문구로 나가요.</small></div>
       <p class="err" id="p-err" hidden></p>
@@ -973,7 +973,7 @@ function shareText(ev, kind) {
         if (tossLink(s.due(n))) { L.push("   " + tossLink(s.due(n))); linked = true; }
       });
     }
-    // 💳 방법: 설정한 받는 방법을 순서대로. 위에 토스 링크가 붙었으면 첫 토스는 안내만
+    // 💳 방법: 설정한 정산 받는 방법을 순서대로. 위에 토스 링크가 붙었으면 첫 토스는 안내만
     const how = S.pays.map((p, i) => {
       if (p.type === "bank") return "· 계좌 : " + p.value;
       if (p.type === "kakao") return "· 카카오페이 : " + p.value;
@@ -1422,7 +1422,7 @@ function renameIn(d, from, to) {
 
 /* ════════════ 설정 시트 ════════════ */
 let P = null;   // 설정 시트 상태
-/* ---------- 공유 설정: 받는 방법 목록 + 카톡 첫 문구 ---------- */
+/* ---------- 공유 설정: 정산 받는 방법 목록 + 카톡 첫 문구 ---------- */
 const PAY_KINDS = {
   bank:  ["계좌", "계좌", "카카오뱅크 3333-00-0000000 홍길동"],
   toss:  ["토스", "토스 아이디", "toss.me/ 뒤에 오는 아이디"],
@@ -1741,7 +1741,7 @@ const GUIDE = [
     ] },
   { k: "pay", e: "💰", t: "정산 기능", s: "사람별 금액, 정산 요청, 받은 사람 체크",
     steps: [
-      ["받는 방법 등록 (처음 한 번)", "오른쪽 위 내 사진 → <b>받는 방법</b>에서 " + K("+ 계좌") + " " + K("+ 카카오페이") + "를 넣어요. 정산 요청 카톡 맨 아래에 붙어요."],
+      ["정산 받는 방법 등록 (처음 한 번)", "오른쪽 위 내 사진 → <b>정산 받는 방법</b>에서 " + K("+ 계좌") + " " + K("+ 카카오페이") + "를 넣어요. 정산 요청 카톡 맨 아래에 붙어요."],
       ["코트비·캔볼 넣기", "내 코트 일정에 <b>코트비</b>와 <b>캔볼 값</b>, 캔볼 가져오는 사람을 넣으면 사람별 금액이 계산돼요. 예약자나 캔볼이 여러 명이어도 괜찮아요."],
       ["카톡으로 정산 요청", "일정을 눌러 정산 옆 " + K("💬 정산 요청", "t") + " → 카톡방 고르기. <b>이미 낸 사람은 빠지고</b> 남은 사람 금액만 나가요."],
       ["받았으면 체크", K("안 받음") + "을 누르면 " + K("✓ 받음", "t") + "으로 바뀌어요. 남의 코트면 " + K("안 보냄") + " → " + K("✓ 보냄", "t") + "으로 내 정산을 체크해요."],
