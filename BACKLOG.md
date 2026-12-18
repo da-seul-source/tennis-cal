@@ -51,6 +51,8 @@
 - [ ] 구글 캘린더 연결 1시간 넘게 유지 — 서버(Functions) 필요
 
 ## 기술 메모
+- **개발/운영 분리**: 새 기능은 `dev` 브랜치 → `scripts/deploy-dev.sh` → dev.tenniszip.com(저장소 `tenniszip-dev`, DEV 배지·통계 끔·검색 차단)에서 확인 → "운영 올려" 하면 main 병합 → tenniszip.com. 급한 버그만 main 바로
+  - Firebase는 운영과 같이 씀(테스트 계정으로 확인). 사람 많아지면 개발용 프로젝트 따로
 - 구조: `cal/index.html` 한 파일(HTML·CSS·JS) + Firebase(로그인·Firestore) + GitHub Pages + tenniszip.com
 - 첫 화면(`/`)은 공개 허브(소개). 개인정보처리방침 `/privacy/`, 이용약관 `/terms/`
 - 파일이 너무 커지면 나누기
