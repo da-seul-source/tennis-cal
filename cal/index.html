@@ -1611,7 +1611,7 @@ function inviteText(ev, url, exp) {
     if (names.length) L.push("· " + names.join(", "));
     if (want.length) L.push("· " + want.join(", ") + " 더 구해요!");
   }
-  L.push("", "👇 아래 링크 눌러서 참여!", "(⏰ " + expText(exp) + " 링크 만료 예정)", url);
+  L.push("", "👇 " + expText(exp) + "까지 아래 링크로 참여 가능!", url);
   return L.join("\n");
 }
 /* 만료 시각 (한국 시간): 15:42 / 날이 바뀌면 내일 01:10 */
