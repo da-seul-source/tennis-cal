@@ -904,11 +904,11 @@ function renderDetail() {
     const n0 = x => Math.round(x).toLocaleString("ko-KR");
     const calc = s.total && s.n
       ? "코트 " + n0(ev.courtFee) + (s.courts > 1 ? "×" + s.courts : "") +
-        (s.nb ? " + 캔볼 " + n0(ev.ballPrice) + (s.nb > 1 ? "×" + s.nb : "") + " (" + ev.balls.map(n => n === ME ? "나" : esc(n)).join(", ") + ")" : "") +
+        (s.nb ? " + 캔볼 " + n0(ev.ballPrice) + (s.nb > 1 ? "×" + s.nb : "") : "") +
         " ÷ " + s.n + "명"
       : "코트비를 넣으면 사람별 금액이 나와요.";
     settle = '<div class="sbox">' +
-      '<div class="calc"><span>' + calc + (s.courts > 1 && s.total && s.n ? '<br>내가 받을 돈 ' + won(Math.max(0, s.net(ME))) + ' · 나한테 보낸 사람만 받음으로 체크' : '') + '</span>' +
+      '<div class="calc"><span>' + calc + (s.courts > 1 && s.total && s.n ? '<br>내가 받을 돈 ' + won(Math.max(0, s.net(ME))) : '') + '</span>' +
         (others.length ? '<small>받음 ' + got + '/' + others.length + '</small>' : '') + '</div>' +
       (others.length ? others.map(n => {
         const d = s.due(n);
