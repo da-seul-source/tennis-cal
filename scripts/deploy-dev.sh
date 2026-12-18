@@ -6,6 +6,8 @@ cd "$(git rev-parse --show-toplevel)"
 BR="${1:-dev}"
 REMOTE="https://github.com/da-seul-source/tenniszip-dev"
 SHA=$(git rev-parse --short "$BR")
+# 공통 파일 버전 번호가 맞는지 먼저 확인 (안 맞으면 python3 scripts/stamp.py 후 커밋)
+git show "$BR:scripts/stamp.py" >/dev/null 2>&1 && python3 scripts/stamp.py --check
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 git archive "$BR" | tar -x -C "$TMP"
 echo "dev.tenniszip.com" > "$TMP/CNAME"

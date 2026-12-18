@@ -53,6 +53,9 @@
 ## 기술 메모
 - **개발/운영 분리**: 새 기능은 `dev` 브랜치 → `scripts/deploy-dev.sh` → dev.tenniszip.com(저장소 `tenniszip-dev`, DEV 배지·통계 끔·검색 차단)에서 확인 → "운영 올려" 하면 main 병합 → tenniszip.com. 급한 버그만 main 바로
   - Firebase는 운영과 같이 씀(테스트 계정으로 확인). 사람 많아지면 개발용 프로젝트 따로
-- 구조: `cal/index.html` 한 파일(HTML·CSS·JS) + Firebase(로그인·Firestore) + GitHub Pages + tenniszip.com
+- 구조: Firebase(로그인·Firestore) + GitHub Pages + tenniszip.com
+  - `/shared/` 공통: `tokens.css`(색·글꼴) · `ui.css`(버튼·시트·안내 띠 등) · `ui.js`(토스트·안내 띠) · `firebase.js`(연결) · `auth.js`(구글 로그인) · `store.js`(데이터 창구: 이 기기/Firestore, 서버 붙일 땐 여기만) · `ui.html`(컴포넌트 모음)
+  - `cal/index.html`: 캘린더 고유 화면·계산만
+  - 공통 파일 고치면 커밋 전 `python3 scripts/stamp.py` (주소 뒤 ?v= 버전 맞추기)
+  - 2단계(대진표 합칠 때): Vite 같은 빌드 도구, 필요하면 컴포넌트 프레임워크
 - 첫 화면(`/`)은 공개 허브(소개). 개인정보처리방침 `/privacy/`, 이용약관 `/terms/`
-- 파일이 너무 커지면 나누기
