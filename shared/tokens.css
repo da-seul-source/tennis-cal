@@ -48,5 +48,6 @@
   button { font: inherit; color: inherit; cursor: pointer; }
 
   button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+  dialog:focus, dialog:focus-visible { outline: none; }   /* 창 안에서 누른 것이 다시 그려지면 초점이 창 자체로 가서 사파리가 파란 테두리를 그린다 */
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
