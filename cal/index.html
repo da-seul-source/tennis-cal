@@ -365,6 +365,17 @@
   .gd-btn { height: 32px; border: 0; border-radius: 999px; background: var(--soft); color: var(--fg2); font-size: 11px; font-weight: 400; letter-spacing: -.01em; padding: 0 10px 0 8px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
   .gd-btn svg { width: 13px; height: 13px; stroke-width: 1.8; }
   .brand, .sync { white-space: nowrap; }
+  /* 로그인 안 한 사람: 오른쪽 위 로그인 버튼 + 빨간 안내 띠 */
+  .lg-btn { height: 32px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on); font-size: 12px; font-weight: 700; padding: 0 12px; white-space: nowrap; }
+  body.guest .gd-btn { width: 32px; padding: 0; justify-content: center; }
+  body.guest .gd-btn .gd-lb { display: none; }
+  .lc-ban { margin: 12px 0 0; padding: 10px 8px 10px 12px; border-radius: 14px; background: #FFEDED; color: #B42318; display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 1.45; }
+  .lc-ban svg { width: 18px; height: 18px; flex: none; }
+  .lc-ban b { display: block; font-size: 13px; font-weight: 700; }
+  .lc-ban .go { margin-left: auto; flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #E5484D; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .lg-p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.65; color: var(--fg2); }
+  .lg-skip { width: 100%; height: 46px; margin-top: 8px; border: 0; border-radius: 14px; background: var(--soft); color: var(--fg); font-size: 14px; font-weight: 500; }
+  .lg-note { margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: #B42318; }
   /* 빨간 칩이 뜨면 자리가 모자라서 사용법은 아이콘만 */
   .gc-chip:not([hidden]) ~ .gd-btn { width: 32px; padding: 0; justify-content: center; }
   .gc-chip:not([hidden]) ~ .gd-btn .gd-lb { display: none; }
@@ -445,6 +456,7 @@
       <span class="sync" id="sync" hidden>동기화 중…</span>
       <button type="button" class="gc-chip" id="gc-chip" hidden><svg class="gci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>구글 연결 만료</button>
       <button type="button" class="gd-btn" id="btn-guide" aria-label="사용법"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span class="gd-lb">사용법</span></button>
+      <button type="button" class="lg-btn" id="btn-login" hidden>로그인</button>
       <button type="button" class="gear av" id="btn-prof" aria-label="내 설정"><span class="av-in" id="av-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="bd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span></button>
       </div>
     </div>
@@ -454,6 +466,7 @@
       <button type="button" data-mode="pay" aria-pressed="false">정산<span class="badge" id="pay-badge" hidden></span></button>
     </div>
     <div class="gd-ban" id="gd-ban" hidden><span class="hi" aria-hidden="true">👋</span><div><b>처음이세요?</b><span>1분이면 다 알 수 있어요</span></div><button type="button" class="go" id="gd-ban-go">사용법 보기</button><button type="button" class="bx" id="gd-ban-x" aria-label="안내 닫기">✕</button></div>
+    <div class="lc-ban" id="lc-ban" role="note" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>이 기기에만 저장돼요</b>로그인하지 않아서 브라우저 기록을 지우면 사라질 수 있어요.</div><button type="button" class="go" id="lc-login">로그인</button></div>
   </div>
   <div id="view" style="display: contents"></div>
 </div>
@@ -603,6 +616,39 @@
   </div>
 </dialog>
 
+<!-- 로그인 권하기: 일정 등록을 처음 누를 때 -->
+<dialog id="dlg-login" aria-labelledby="lg-title">
+  <div class="sheet">
+    <div class="sh-head">
+      <h2 id="lg-title">로그인하고 시작할까요?</h2>
+      <button type="button" class="x" id="lg-x" aria-label="닫기">✕</button>
+    </div>
+    <div class="sh-body">
+      <p class="lg-p">로그인하면 기록이 계정에 안전하게 남고, 폰·컴퓨터 어디서든 볼 수 있어요. 구글 캘린더 연동도 쓸 수 있어요.</p>
+      <button type="button" class="gbtn" id="lg-google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google로 로그인</button>
+      <button type="button" class="lg-skip" id="lg-skip">로그인 없이 써 보기</button>
+      <p class="lg-note">로그인 없이 쓰면 이 기기에만 저장돼요. 브라우저 기록을 지우면 사라질 수 있어요.</p>
+      <p class="gate-msg" id="lg-msg" role="status"></p>
+    </div>
+  </div>
+</dialog>
+
+<!-- 로그인했는데 이 기기에 로그인 전 기록이 있을 때 -->
+<dialog id="dlg-move" aria-labelledby="mv-title">
+  <div class="sheet">
+    <div class="sh-head"><h2 id="mv-title">이 기기 일정 옮기기</h2></div>
+    <div class="sh-body">
+      <p class="lg-p">로그인 전에 이 기기에 적은 일정이 <b id="mv-n">0</b>개 있어요. 내 계정으로 옮길까요?<br>옮기면 계정에 안전하게 남고, 이 기기에만 있던 기록은 지워져요.</p>
+      <p class="err" id="mv-err" hidden></p>
+    </div>
+    <div class="sh-foot">
+      <button type="button" class="btn" id="mv-no">나중에</button>
+      <span class="sp"></span>
+      <button type="button" class="btn primary" id="mv-go">옮기기</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="dlg-prof" aria-labelledby="p-title">
   <form class="sheet" id="prof-form" novalidate>
     <div class="sh-head">
@@ -614,7 +660,7 @@
       <div class="fld"><label for="p-name">이름</label><input id="p-name" type="text" placeholder="정다슬" maxlength="20" autocomplete="off"><small class="hint">참석자 목록에서 '나'로 쓰이는 이름이에요. 다른 사람 캘린더와 똑같이 적어 주세요.</small></div>
       <div class="fld"><span class="lbl">성별</span><div class="gseg" id="p-gender" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-pg="F" aria-pressed="true">여</button><button type="button" data-pg="M" aria-pressed="false">남</button></div></div>
       <div class="fld"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
-      <div class="fld"><span class="lbl">구글 캘린더</span><div class="gc-row"><span class="gc-t" id="gc-state">일정을 내 구글 캘린더에 자동으로 넣어요.</span><button type="button" class="opt go" id="gc-btn">연결</button></div><div class="gc-row" id="gc-calrow" hidden><span class="gc-t">넣을 캘린더</span><select id="gc-cal" class="gc-sel" aria-label="넣을 구글 캘린더"></select></div><small class="hint" id="gc-hint">처음 연결할 때 '확인하지 않은 앱' 경고가 뜨면 고급 → 이동을 눌러 주세요. 앱에서 넣은 일정만 고치고 지워요.</small></div>
+      <div class="fld" id="p-gc"><span class="lbl">구글 캘린더</span><div class="gc-row"><span class="gc-t" id="gc-state">일정을 내 구글 캘린더에 자동으로 넣어요.</span><button type="button" class="opt go" id="gc-btn">연결</button></div><div class="gc-row" id="gc-calrow" hidden><span class="gc-t">넣을 캘린더</span><select id="gc-cal" class="gc-sel" aria-label="넣을 구글 캘린더"></select></div><small class="hint" id="gc-hint">처음 연결할 때 '확인하지 않은 앱' 경고가 뜨면 고급 → 이동을 눌러 주세요. 앱에서 넣은 일정만 고치고 지워요.</small></div>
       <div class="fld"><span class="lbl">받는 방법 (선택)</span><div class="pays" id="pays-list"></div><div class="chips" id="pays-add"><button type="button" class="opt" data-add="bank">+ 계좌</button><button type="button" class="opt" data-add="kakao">+ 카카오페이</button><button type="button" class="opt" data-add="text">+ 직접 입력</button></div><small class="hint">정산 요청 카톡 맨 아래에 붙어요.</small></div>
       <div class="fld"><label for="msg-pay">정산 요청 문구</label><textarea id="msg-pay" maxlength="200" rows="2"></textarea></div>
       <div class="fld"><label for="msg-ev">일정 공유 문구</label><textarea id="msg-ev" maxlength="200" rows="2"></textarea><small class="hint">카톡 맨 윗줄(날짜·장소) 바로 아래에 들어가요. 비우면 기본 문구로 나가요.</small></div>
@@ -677,6 +723,41 @@ if (!/^dev\.|^localhost$|^127\./.test(location.hostname)) import("https://www.gs
   .then(m => m.isSupported().then(ok => { if (ok) m.getAnalytics(app); })).catch(() => {});
 let EVENTS = null;      // users/{uid}/events
 let unsubEvents = null;
+
+/* ════════════ 로그인 안 한 사람: 이 기기(브라우저)에만 저장 ════════════
+   서버에는 아무것도 안 보낸다. { profile, events: { id: 내용 } } 를 localStorage 한 칸에 둔다.
+   로그인하면 계정으로 옮길지 묻는다 */
+const LKEY = "tc-local";
+let LOCAL = { profile: null, events: {} };
+function lLoad() {
+  let x = null;
+  try { x = JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) {}
+  LOCAL = x && typeof x === "object" ? x : { profile: null, events: {} };
+  if (!LOCAL.events || typeof LOCAL.events !== "object") LOCAL.events = {};
+  return LOCAL;
+}
+function lSave() { try { localStorage.setItem(LKEY, JSON.stringify(LOCAL)); return true; } catch (e) { return false; } }
+function lCount() { return Object.keys(LOCAL.events).length; }
+function lClear() { try { localStorage.removeItem(LKEY); } catch (e) {} LOCAL = { profile: null, events: {} }; }
+function lOk() { try { return localStorage.getItem("tc-local-ok") === "1"; } catch (e) { return false; } }
+function isGuest() { return !USER; }
+function lEvents() {
+  events = Object.keys(LOCAL.events).map(id => normalize(id, LOCAL.events[id]))
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  render();
+  if (viewId) renderDetail();
+}
+function lCommit() {
+  const ok = lSave(); lEvents();
+  return ok ? Promise.resolve() : Promise.reject(new Error("이 기기 저장 공간이 부족해요."));
+}
+/* 일정 쓰기: 로그인했으면 서버, 아니면 이 기기 */
+function evSet(id, data) { if (isGuest()) { LOCAL.events[id] = data; return lCommit(); } return setDoc(doc(EVENTS, id), data); }
+function evUpd(id, patch) {
+  if (isGuest()) { if (!LOCAL.events[id]) return Promise.reject(new Error("일정을 찾지 못했어요.")); Object.assign(LOCAL.events[id], patch); return lCommit(); }
+  return updateDoc(doc(EVENTS, id), patch);
+}
+function evDel(id) { if (isGuest()) { delete LOCAL.events[id]; return lCommit(); } return deleteDoc(doc(EVENTS, id)); }
 
 /* ---------- 상태 ---------- */
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
@@ -1048,11 +1129,12 @@ el("view").addEventListener("click", e => {
 });
 function togglePaid(ev, name) {
   const has = ev.paid.indexOf(name) >= 0;
-  updateDoc(doc(EVENTS, ev.id), { paid: has ? arrayRemove(name) : arrayUnion(name) })
+  (isGuest() ? evUpd(ev.id, { paid: has ? ev.paid.filter(n => n !== name) : ev.paid.concat(name) })
+    : updateDoc(doc(EVENTS, ev.id), { paid: has ? arrayRemove(name) : arrayUnion(name) }))
     .catch(err => toast("저장하지 못했어요. " + errText(err), true));
 }
 function toggleMyPaid(ev) {
-  updateDoc(doc(EVENTS, ev.id), { myPaid: !ev.myPaid })
+  evUpd(ev.id, { myPaid: !ev.myPaid })
     .catch(err => toast("저장하지 못했어요. " + errText(err), true));
 }
 el("view").addEventListener("keydown", e => {
@@ -1063,7 +1145,14 @@ el("view").addEventListener("keydown", e => {
   }
 });
 
-el("fab").addEventListener("click", () => openForm(selDate));
+el("fab").addEventListener("click", () => startAdd());
+/* 일정 등록: 로그인 안 했으면 먼저 로그인을 권하고, 이름을 아직 안 정했으면 처음 설정부터 */
+let AFTER = null;   // 로그인·처음 설정이 끝나면 이어서 할 일 ("add")
+function startAdd() {
+  if (isGuest() && !lOk() && !lCount()) return askLogin("add");
+  if (!PROFILE) { AFTER = "add"; return openProfile(true); }
+  openForm(selDate);
+}
 
 /* ---------- 상세 보기 (읽기 전용, 정산 체크만 가능) ---------- */
 function openView(ev) {
@@ -1534,7 +1623,7 @@ el("f-del").addEventListener("click", () => {
   b.dataset.confirm = ""; b.textContent = "삭제";
   el("dlg").close();
   gcalWake();
-  deleteDoc(doc(EVENTS, id))
+  evDel(id)
     .then(() => toast("일정을 지웠어요."))
     .catch(err => toast("삭제하지 못했어요. " + errText(err), true));
 });
@@ -1578,12 +1667,12 @@ el("form").addEventListener("submit", e => {
   render();
 
   if (old) {
-    updateDoc(doc(EVENTS, old.id), payload)
+    evUpd(old.id, payload)
       .then(() => toast("일정을 저장했어요."))
       .catch(err => toast("저장하지 못했어요. " + errText(err), true));
   } else {
     payload.createdAt = Date.now();
-    setDoc(doc(EVENTS, uid()), payload)
+    evSet(uid(), payload)
       .then(() => toast("일정을 등록했어요."))
       .catch(err => toast("등록하지 못했어요. " + errText(err), true));
   }
@@ -1601,7 +1690,7 @@ el("form").addEventListener("submit", e => {
 })();
 
 /* 자정을 넘기거나 오래 켜 두었다가 돌아오면 '오늘'을 다시 맞춘다 */
-document.addEventListener("visibilitychange", () => { if (!document.hidden && USER) render(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && document.body.classList.contains("ready")) render(); });
 
 /* ════════════ 테마 ════════════ */
 const THEMES = {
@@ -1631,6 +1720,7 @@ function renameIn(d, from, to) {
   return d;
 }
 async function writeAll(items) {   // [{ id, data }] → users/{uid}/events, 400개씩 나눠 쓴다
+  if (isGuest()) { items.forEach(x => { LOCAL.events[x.id] = x.data; }); return lCommit(); }
   for (let i = 0; i < items.length; i += 400) {
     const b = writeBatch(db);
     items.slice(i, i + 400).forEach(x => b.set(doc(EVENTS, x.id), x.data));
@@ -1691,16 +1781,20 @@ el("pays-add").addEventListener("click", e => {
 });
 function curSet() { return normSet(PROFILE); }
 function openProfile(first) {
-  P = { first: !!first, gender: PROFILE ? PROFILE.gender : "F", theme: PROFILE ? PROFILE.theme : "lime" };
+  // 로그인하고 처음 설정할 때, 이 기기에서 쓰던 설정이 있으면 그걸로 채워 준다
+  const base = PROFILE || (LOCAL && LOCAL.profile) || null;
+  P = { first: !!first, gender: base ? base.gender || "F" : "F", theme: base ? base.theme || "lime" : "lime" };
   el("p-title").textContent = first ? "처음 설정" : "내 캘린더 설정";
   el("p-x").hidden = first;
-  el("p-logout").hidden = first;
+  el("p-logout").hidden = first || isGuest();
   el("p-del").hidden = first;
+  el("p-del").textContent = isGuest() ? "이 기기 기록 모두 지우기" : "계정 탈퇴";
+  el("p-gc").hidden = isGuest();
   el("p-save").textContent = first ? "시작하기" : "저장";
-  el("p-acct").textContent = USER ? (USER.email || "") + " 로 로그인했어요." : "";
-  fillSetForm(curSet());
+  el("p-acct").textContent = USER ? (USER.email || "") + " 로 로그인했어요." : "로그인하지 않았어요. 설정과 일정은 이 기기에만 저장돼요.";
+  fillSetForm(normSet(base));
   gcalUI();
-  el("p-name").value = PROFILE ? PROFILE.name : (USER && USER.displayName ? USER.displayName.replace(/\s+/g, "") : "");
+  el("p-name").value = base && base.name ? base.name : (USER && USER.displayName ? USER.displayName.replace(/\s+/g, "") : "");
   el("p-err").hidden = true;
   renderProfile();
   const d = el("dlg-prof");
@@ -1713,7 +1807,7 @@ function renderProfile() {
 }
 el("p-gender").addEventListener("click", e => { const b = e.target.closest("[data-pg]"); if (b) { P.gender = b.dataset.pg; renderProfile(); } });
 el("p-themes").addEventListener("click", e => { const b = e.target.closest("[data-th]"); if (b) { P.theme = b.dataset.th; applyTheme(P.theme); renderProfile(); } });
-el("p-x").addEventListener("click", () => { if (PROFILE) applyTheme(PROFILE.theme); el("dlg-prof").close(); });
+el("p-x").addEventListener("click", () => { if (PROFILE) applyTheme(PROFILE.theme); AFTER = null; el("dlg-prof").close(); });
 el("dlg-prof").addEventListener("cancel", e => { if (P && P.first) e.preventDefault(); });   // 처음 설정은 Esc 로 못 닫게
 el("btn-prof").addEventListener("click", () => openProfile(false));
 /* 내 사진: 구글 프사가 있으면 사진, 없으면(또는 안 불러와지면) 이름 첫 글자 */
@@ -1722,7 +1816,7 @@ function avatarUI() {
   const box = el("av-in"), btn = el("btn-prof");
   const initial = () => { const n = (ME || (USER && USER.displayName) || "").trim(); box.innerHTML = n ? '<span class="ini">' + esc(n[0]) + '</span>' : GEAR_HTML; btn.classList.toggle("has", !!n); };
   const url = USER && USER.photoURL;
-  if (!USER) { box.innerHTML = GEAR_HTML; btn.classList.remove("has"); return; }
+  if (!USER) { if (ME) initial(); else { box.innerHTML = GEAR_HTML; btn.classList.remove("has"); } return; }
   if (!url) { initial(); return; }
   const img = new Image(); img.alt = ""; img.referrerPolicy = "no-referrer"; img.onerror = initial; img.src = url;
   box.replaceChildren(img); btn.classList.add("has");
@@ -1737,6 +1831,12 @@ el("p-logout").addEventListener("click", async () => {
 let DELETING = false, DELETED = false;
 el("p-del").addEventListener("click", () => {
   el("dlg-prof").close();
+  if (isGuest()) {
+    if (!confirm("이 기기에 저장된 일정 " + lCount() + "개와 설정을 모두 지울까요? 되돌릴 수 없어요.")) return;
+    lClear(); try { localStorage.removeItem("tc-local-ok"); } catch (e) {}
+    guestEnter(); toast("이 기기 기록을 지웠어요.");
+    return;
+  }
   el("del-n").textContent = events.length;
   el("del-gc").hidden = !gcalOn();
   el("del-err").hidden = true; el("del-go").disabled = false; el("del-go").textContent = "탈퇴하기";
@@ -1795,7 +1895,7 @@ async function delFromRedirect(res) {
   try { uid = sessionStorage.getItem("tc-del") || ""; sessionStorage.removeItem("tc-del"); } catch (e) {}
   if (!res || !uid || !res.user || res.user.uid !== uid) return false;
   DELETING = true; gate("loading");
-  try { await wipeAccount(res.user); } catch (e) { DELETING = false; gate("login", "탈퇴하지 못했어요. " + errText(e)); }
+  try { await wipeAccount(res.user); } catch (e) { DELETING = false; toast("탈퇴하지 못했어요. " + errText(e), true); }
   return true;
 }
 el("prof-form").addEventListener("submit", async e => {
@@ -1808,14 +1908,17 @@ el("prof-form").addEventListener("submit", async e => {
     const oldName = PROFILE ? PROFILE.name : "";
     const prof = { name: name, gender: P.gender, theme: P.theme, ...readSetForm(), bank: "", toss: "", email: "", updatedAt: Date.now() };   // 이메일은 구글 로그인이 이미 갖고 있어서 따로 저장하지 않는다(예전에 저장한 것도 비운다)
     if (!PROFILE) prof.createdAt = Date.now();
-    await setDoc(doc(db, "users", USER.uid), prof, { merge: true });
+    if (isGuest()) { LOCAL.profile = Object.assign({}, LOCAL.profile || {}, prof); if (!lSave()) throw new Error("이 기기 저장 공간이 부족해요."); }
+    else await setDoc(doc(db, "users", USER.uid), prof, { merge: true });
     PROFILE = Object.assign({}, PROFILE || {}, prof);
     ME = PROFILE.name; ME_GENDER = PROFILE.gender; avatarUI();
     applyTheme(PROFILE.theme);
     // 이름을 바꿨으면 내 일정 속 예전 이름도 같이 바꾼다
     if (oldName && oldName !== name && events.length) {
-      const snap = await getDocs(EVENTS);
-      await writeAll(snap.docs.map(d => ({ id: d.id, data: renameIn(d.data(), oldName, name) })));
+      const items = isGuest()
+        ? Object.keys(LOCAL.events).map(id => ({ id: id, data: renameIn(LOCAL.events[id], oldName, name) }))
+        : (await getDocs(EVENTS)).docs.map(d => ({ id: d.id, data: renameIn(d.data(), oldName, name) }));
+      await writeAll(items);
     }
     el("dlg-prof").close();
     enterApp();
@@ -1835,8 +1938,11 @@ function gate(state, msg) {   // state: "loading" | "login"
   el("g-sub").textContent = state === "loading" ? "불러오는 중…" : "코트 예약, 참석자, 정산을 한 곳에서.";
   el("g-msg").textContent = msg || "";
 }
-el("g-login").addEventListener("click", async () => {
-  gate("login", "");
+el("g-login").addEventListener("click", () => login());
+/* 구글 로그인. after: 로그인 끝나고 이어서 할 일 */
+async function login(after) {
+  AFTER = after || null;
+  el("lg-msg").textContent = "";
   // 이 기기에서 구글 캘린더 연동을 쓰던 사람이면 로그인하면서 캘린더 권한도 같이 받는다
   const want = gWant(), prov = want ? gLoginProvider() : provider;
   try {
@@ -1846,16 +1952,91 @@ el("g-login").addEventListener("click", async () => {
     const code = err && err.code || "";
     // 팝업이 막히는 환경(아이폰 홈 화면 앱 등)에서는 페이지를 넘겨서 로그인한다
     if (/popup-blocked|operation-not-supported|cancelled-popup-request|web-storage-unsupported/.test(code)) {
-      if (want) { try { sessionStorage.setItem("tc-gafter", "login"); } catch (e) {} }
+      try { if (want) sessionStorage.setItem("tc-gafter", "login"); if (after) sessionStorage.setItem("tc-after", after); } catch (e) {}
       try { await signInWithRedirect(auth, prov); return; } catch (e2) { err = e2; }
     }
-    if (!/popup-closed-by-user/.test(code)) gate("login", "로그인하지 못했어요. " + errText(err));
+    if (/popup-closed-by-user/.test(code)) return;
+    const m = "로그인하지 못했어요. " + errText(err);
+    if (el("dlg-login").open) el("lg-msg").textContent = m; else toast(m, true);
+  }
+}
+function askLogin(after) {
+  AFTER = after || null;
+  el("lg-msg").textContent = "";
+  el("dlg-login").showModal();
+}
+el("btn-login").addEventListener("click", () => askLogin(null));
+el("lc-login").addEventListener("click", () => askLogin(null));
+el("lg-google").addEventListener("click", () => login(AFTER));
+el("lg-x").addEventListener("click", () => { AFTER = null; el("dlg-login").close(); });
+el("lg-skip").addEventListener("click", () => {
+  try { localStorage.setItem("tc-local-ok", "1"); } catch (e) {}
+  el("dlg-login").close();
+  if (AFTER === "add") { AFTER = null; startAdd(); } else AFTER = null;
+});
+/* 로그인 안 한 상태로 들어가기: 이 기기 기록을 보여 준다 */
+function guestEnter(msg) {
+  lLoad();
+  PROFILE = LOCAL.profile || null;
+  ME = PROFILE ? PROFILE.name : ""; ME_GENDER = PROFILE ? PROFILE.gender || "F" : "F";
+  if (PROFILE) applyTheme(PROFILE.theme);
+  EVENTS = null; eventsFromServer = false;
+  avatarUI(); gcalUI();
+  lEvents();
+  enterApp();
+  if (msg) toast(msg);
+}
+function guestUI() {
+  const g = isGuest();
+  document.body.classList.toggle("guest", g);
+  el("lc-ban").hidden = !g;
+  el("btn-login").hidden = !g;
+  el("btn-prof").hidden = g && !PROFILE;
+}
+/* 로그인 끝나고 이어서 할 일 (리다이렉트 로그인이면 sessionStorage 에 적어 두었다) */
+function runAfter() {
+  let a = AFTER;
+  try { a = a || sessionStorage.getItem("tc-after"); sessionStorage.removeItem("tc-after"); } catch (e) {}
+  AFTER = null;
+  if (a === "add" && PROFILE) openForm(selDate);
+}
+/* 로그인했는데 이 기기에 로그인 전 기록이 있으면 옮길지 묻는다 (한 번 '나중에' 하면 이번 접속에선 다시 안 묻는다) */
+function maybeMove() {
+  if (!USER || !PROFILE) return false;
+  lLoad();
+  let asked = false;
+  try { asked = sessionStorage.getItem("tc-mv") === "1"; } catch (e) {}
+  if (asked || !lCount()) return false;
+  el("mv-n").textContent = lCount();
+  el("mv-err").hidden = true; el("mv-go").disabled = false; el("mv-go").textContent = "옮기기";
+  if (!el("dlg-move").open) el("dlg-move").showModal();
+  return true;
+}
+el("mv-no").addEventListener("click", () => {
+  try { sessionStorage.setItem("tc-mv", "1"); } catch (e) {}
+  el("dlg-move").close(); runAfter();
+});
+el("mv-go").addEventListener("click", async () => {
+  const go = el("mv-go"); go.disabled = true; go.textContent = "옮기는 중…";
+  try {
+    const from = LOCAL.profile && LOCAL.profile.name, n = lCount();
+    const items = Object.keys(LOCAL.events).map(id => ({ id: id, data: renameIn(JSON.parse(JSON.stringify(LOCAL.events[id])), from, ME) }));
+    await writeAll(items);
+    lClear();
+    el("dlg-move").close();
+    toast("일정 " + n + "개를 내 계정으로 옮겼어요.");
+    runAfter();
+  } catch (e) {
+    go.disabled = false; go.textContent = "옮기기";
+    el("mv-err").textContent = "옮기지 못했어요. " + errText(e); el("mv-err").hidden = false;
   }
 });
 function enterApp() {
   document.body.classList.add("ready");
+  guestUI();
   render();
   el("gd-ban").hidden = guideSeen();
+  if (!maybeMove()) runAfter();
 }
 /* ════════════ 사용법 ════════════ */
 const GCI = '<svg class="gci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';   // 구글 연결 만료 표시에 쓰는 캘린더 아이콘
@@ -1923,25 +2104,30 @@ el("gd-back").addEventListener("click", guideHome);
 el("gd-body").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) guideTopic(b.dataset.g); });
 el("dlg-guide").addEventListener("click", e => { if (e.target === el("dlg-guide")) el("dlg-guide").close(); });
 setPersistence(auth, browserLocalPersistence).catch(() => {});
-getRedirectResult(auth).then(async res => { if (!(await delFromRedirect(res))) gcalFromRedirect(res); }).catch(err => gate("login", "로그인하지 못했어요. " + errText(err)));
+getRedirectResult(auth).then(async res => { if (!(await delFromRedirect(res))) gcalFromRedirect(res); }).catch(err => toast("로그인하지 못했어요. " + errText(err), true));
 gate("loading");
 onAuthStateChanged(auth, async user => {
+  const was = !!USER;
   USER = user;
   if (!user) {
+    // 로그인 안 함(또는 로그아웃·탈퇴): 이 기기에 저장된 기록으로 쓴다
     if (unsubEvents) { unsubEvents(); unsubEvents = null; }
     events = []; PROFILE = null; ME = ""; eventsFromServer = false; gcalForget();
-    document.body.classList.remove("ready");
-    gate("login", DELETED ? "탈퇴했어요. 그동안 함께해 주셔서 고마워요." : "");
+    const msg = DELETED ? "탈퇴했어요. 그동안 함께해 주셔서 고마워요." : was ? "로그아웃했어요." : "";
     DELETED = false; DELETING = false;
+    guestEnter(msg);
     return;
   }
   if (DELETING) return;   // 탈퇴 중이면 다시 불러오지 않는다
+  try { el("dlg-login").close(); } catch (e) {}
+  events = []; PROFILE = null; ME = "";
+  if (document.body.classList.contains("ready")) { guestUI(); render(); }
   gate("loading");
   try {
     const snap = await getDoc(doc(db, "users", user.uid));
     PROFILE = snap.exists() ? snap.data() : null;
   } catch (err) {
-    gate("login", "불러오지 못했어요. " + errText(err));
+    toast("불러오지 못했어요. " + errText(err), true);
     return;
   }
   startSync(user.uid);
@@ -2192,7 +2378,7 @@ async function gcalConnectRest() {
 }
 function gcalUI() {
   const on = gcalOn(), tok = !!gTokenNow();
-  if (PROFILE) gWantSet(on);
+  if (PROFILE && USER) gWantSet(on);
   const n = on && eventsFromServer ? (() => { const p = gPlan(); return p.ups.length + p.dels.length; })() : 0;
   const chip = el("gc-chip");
   chip.hidden = !(gConn || (on && !tok && n > 0 && !gBusy));
