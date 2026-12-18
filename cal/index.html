@@ -1592,10 +1592,10 @@ function sendLink(ev) {
   const job = ev.shared ? store.makeInvite(code, ev.id, inv) : store.shareStart(ev.id, courtData(ev), ev.memo, code, inv);
   job.catch(err => toast("링크를 만들지 못했어요. " + errText(err), true));
   const url = location.origin + location.pathname + "?j=" + code;
-  shareOut(inviteText(ev, url));
+  shareOut(inviteText(ev, url, inv.exp));
 }
 /* 초대 링크 카톡 문구: 리마인드와 같은 모양(장소·시간·참석·모집) + 맨 아래 링크 누르기 */
-function inviteText(ev, url) {
+function inviteText(ev, url, exp) {
   const day = dateShort(ev.date), cap = ev.capF + ev.capM;
   const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
   const where = (ev.place || "장소 미정") + (ev.court ? " " + ev.court + (/^\d+$/.test(ev.court) ? "번" : "") : "");
@@ -1608,8 +1608,14 @@ function inviteText(ev, url) {
     if (g.nF) want.push("여 " + g.nF + "명"); if (g.nM) want.push("남 " + g.nM + "명"); if (g.rest) want.push((want.length ? "성별 무관 " : "") + g.rest + "명");
     if (want.length) L.push("", "🙋 모집", "· " + want.join(", ") + " 더 구해요!");
   }
-  L.push("", "👇 아래 링크 눌러서 참여해 주세요!", url, "(" + LINK_HOURS + "시간 동안 열려 있어요)");
+  L.push("", "👇 아래 링크 눌러서 참여해 주세요!", "(링크는 " + LINK_HOURS + "시간만 유효해요! " + expText(exp) + " 만료)", url);
   return L.join("\n");
+}
+/* 만료 시각 (한국 시간): 15:42 / 날이 바뀌면 내일 01:10 */
+function expText(t) {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false });
+  const day = KST.format(new Date(t)) !== todayKey() ? "내일 " : "";
+  return day + f.format(new Date(t));
 }
 let LINK_EV = null;
 function startLink(ev) {
