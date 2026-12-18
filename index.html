@@ -42,6 +42,12 @@
   footer { font-size: 11px; color: var(--fg3); line-height: 1.7; text-align: center; }
   footer a { color: var(--fg2); }
 </style>
+<script>/* 개발 사이트(dev.tenniszip.com)나 내 컴퓨터에서 열면 DEV 표시 — 운영 사이트와 헷갈리지 않게 */
+(function () { var h = location.hostname; if (!/^dev\.|^localhost$|^127\./.test(h)) return;
+  document.title = "[DEV] " + document.title;
+  addEventListener("DOMContentLoaded", function () { var b = document.createElement("div"); b.textContent = "DEV";
+    b.style.cssText = "position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483647;background:#E5484D;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:999px;pointer-events:none;opacity:.92";
+    document.body.appendChild(b); }); })();</script>
 </head>
 <body>
 <main>

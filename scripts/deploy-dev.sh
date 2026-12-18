@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# dev 브랜치를 개발 사이트(dev.tenniszip.com = tenniszip-dev 저장소)로 올린다.
+# 운영(tenniszip.com)은 main 브랜치 그대로. 여기서는 CNAME 만 dev 주소로 바꾸고, 검색엔진에 안 잡히게 막는다.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+BR="${1:-dev}"
+REMOTE="https://github.com/da-seul-source/tenniszip-dev"
+SHA=$(git rev-parse --short "$BR")
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+git archive "$BR" | tar -x -C "$TMP"
+echo "dev.tenniszip.com" > "$TMP/CNAME"
+printf 'User-agent: *\nDisallow: /\n' > "$TMP/robots.txt"
+rm -rf "$TMP/scripts"
+cd "$TMP"
+git init -q -b main
+git add -A
+git -c user.name="tenniszip deploy" -c user.email="deploy@tenniszip.com" commit -q -m "dev 배포: $BR@$SHA"
+git push -q -f "$REMOTE" main
+echo "dev.tenniszip.com 에 올렸어요 ($BR@$SHA)"
