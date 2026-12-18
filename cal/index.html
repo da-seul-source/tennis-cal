@@ -257,7 +257,9 @@
   .land .act:disabled { opacity: .6; }
   .land .err { text-align: center; }
 </style>
-<script>/* 개발 사이트(dev.tenniszip.com)나 내 컴퓨터에서 열면 DEV 표시 — 운영 사이트와 헷갈리지 않게 */
+<script>/* 주소에 // 가 겹치면(tenniszip.com//cal/) 주소를 다루는 곳(참여 링크 만들기·읽기)이 깨진다 → 맨 처음에 한 번 고친다 */
+(function () { var p = location.pathname; if (p.indexOf("//") >= 0) try { history.replaceState(null, "", p.replace(/\/{2,}/g, "/") + location.search + location.hash); } catch (e) {} })();
+/* 개발 사이트(dev.tenniszip.com)나 내 컴퓨터에서 열면 DEV 표시 — 운영 사이트와 헷갈리지 않게 */
 (function () { var h = location.hostname; if (!/^dev\.|^localhost$|^127\./.test(h)) return;
   document.title = "[DEV] " + document.title;
   addEventListener("DOMContentLoaded", function () { var b = document.createElement("div"); b.textContent = "DEV";
@@ -1610,7 +1612,7 @@ function sendLink(ev) {
   const inv = { exp: Date.now() + LINK_HOURS * 3600e3, from: ME, p: previewOf(ev) };
   const job = ev.shared ? store.makeInvite(code, ev.id, inv) : store.shareStart(ev.id, courtData(ev), ev.memo, code, inv);
   job.catch(err => toast("링크를 만들지 못했어요. " + errText(err), true));
-  const url = location.origin + location.pathname + "?j=" + code;
+  const url = location.origin + location.pathname.replace(/\/{2,}/g, "/") + "?j=" + code;
   shareOut(inviteText(ev, url, inv.exp));
 }
 /* 참여 링크 카톡 문구 (같이 정한 모양) */
@@ -1768,8 +1770,8 @@ let JOIN = null;   // { code, inv }
   let c = "";
   try {
     const q = new URLSearchParams(location.search).get("j");
-    if (q) { sessionStorage.setItem("tc-join", q); history.replaceState(null, "", location.pathname); }
     c = q || sessionStorage.getItem("tc-join") || "";
+    if (q) { sessionStorage.setItem("tc-join", q); history.replaceState(null, "", location.pathname.replace(/\/{2,}/g, "/")); }
   } catch (e) {}
   if (/^[a-z0-9]{12,40}$/.test(c)) JOIN = { code: c, inv: null };
 })();
