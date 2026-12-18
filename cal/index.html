@@ -1918,6 +1918,23 @@ function renameIn(d, from, to) {
   return d;
 }
 
+/* 공유 일정 속 내 이름도 바꾸기: 내 계정(uid)이 붙은 참석자 + 예약자·볼·정산 기록. 다른 사람과 이름이 겹치면 '이름 2' */
+async function renameShared(name) {
+  for (const ev of events.filter(e => e.shared)) {
+    const c = await store.getCourt(ev.id); if (!c) continue;
+    const ps = c.participants || [], mine = ps.find(p => p && p.uid === USER.uid);
+    const from = (c.unames && c.unames[USER.uid]) || (mine && mine.name);
+    if (!from) continue;
+    let to = name, k = 2; while (ps.some(p => p && p !== mine && p.name === to)) to = name + " " + k++;
+    if (to === from) continue;
+    const d = renameIn({ hosts: c.hosts, ballOwners: c.ballOwners, paid: c.paid, sent: c.sent }, from, to);
+    if (Array.isArray(d.sent)) d.sent = d.sent.map(n => n === from ? to : n);
+    const patch = { participants: ps.map(p => p === mine ? Object.assign({}, p, { name: to }) : p), ["unames." + USER.uid]: to };
+    ["hosts", "ballOwners", "paid", "sent"].forEach(k => { if (Array.isArray(d[k])) patch[k] = d[k]; });
+    await store.updateCourt(ev.id, patch);
+  }
+}
+
 /* ════════════ 설정 시트 ════════════ */
 let P = null;   // 설정 시트 상태
 /* ---------- 공유 설정: 정산 받는 방법 목록 + 카톡 첫 문구 ---------- */
@@ -2107,6 +2124,7 @@ el("prof-form").addEventListener("submit", async e => {
     if (oldName && oldName !== name && events.length) {
       await store.putAll((await store.readAll()).map(x => ({ id: x.id, data: renameIn(x.data, oldName, name) })));
     }
+    if (oldName && oldName !== name && !isGuest()) await renameShared(name).catch(err => toast("공유 일정 속 이름은 못 바꿨어요. " + errText(err), true));
     el("dlg-prof").close();
     enterApp();
     if (!P.first) toast("저장했어요.");
@@ -2240,6 +2258,16 @@ const GUIDE = [
       ["모자란 인원도 알아서", "여자·남자 자리 수를 정해 두면 <b>몇 명 더 구하는지</b>까지 붙어서 나가요."],
       ["문구 바꾸기", "오른쪽 위 내 사진 → <b>리마인드 문구</b>에서 첫 인사를 내 말투로 바꿀 수 있어요."]
     ] },
+  { k: "link", e: "👥", t: "친구와 같이 보기", s: "참여 링크로 같은 일정을 같이 보고 고치기",
+    steps: [
+      ["참여 링크 보내기", "일정을 눌러 참석자 옆 " + K("참여 링크 보내기", "t") + " → 카톡방을 골라요. 링크는 <b>3시간 동안</b> 여러 명이 쓸 수 있어요."],
+      ["친구는 링크만 누르면", "구글 로그인 → (처음이면 이름·성별) → " + K("참여하기", "a") + ". 친구 캘린더에도 같은 일정이 들어가요. 명단에 같은 이름이 이미 있으면 <b>'네, 저예요'</b>로 그 자리에 연결돼요."],
+      ["같이 보고 같이 고쳐요", "누가 들어오면 일정에 " + K("공유") + " 표시가 붙어요. 들어온 사람 누구나 시간·장소·참석자를 고칠 수 있고, 모두에게 바로 반영돼요."],
+      ["정산도 서로 보여요", "친구가 " + K("✓ 보냄", "t") + "을 누르면 내 쪽에 <b>보냈대요</b>가 떠요. 내가 " + K("✓ 받음", "t") + "을 누르면 친구 쪽엔 <b>받았대요</b>로 바뀌고, 그 뒤로는 친구가 보냄을 못 바꿔요."],
+      ["메모는 나만 봐요", "공유 일정이어도 메모는 각자 따로예요."],
+      ["나가기·지우기", "친구는 수정 화면 맨 아래 " + K("이 일정에서 나가기") + ". 주최자(링크를 처음 보낸 사람)는 다른 사람에게 넘기고 나가거나, <b>모두에게서 삭제</b>할 수 있어요. 링크로 들어온 사람은 주최자와 본인만 명단에서 뺄 수 있어요."]
+    ],
+    tip: "<b>알아 두면 좋아요</b><br>· 내 이름을 바꾸면 공유 일정 속 내 이름도 같이 바뀌어요. 다른 사람과 겹치면 '이름 2'처럼 붙어요.<br>· 탈퇴하면 공유 일정에서 내 이름과 계정 연결이 빠져요." },
   { k: "pay", e: "💰", t: "정산 기능", s: "사람별 금액, 정산 요청, 받은 사람 체크",
     steps: [
       ["정산 받는 방법 등록 (처음 한 번)", "오른쪽 위 내 사진 → <b>정산 받는 방법</b>에서 " + K("+ 계좌") + " " + K("+ 카카오페이") + "를 넣어요. 정산 요청 카톡 맨 아래에 붙어요."],
