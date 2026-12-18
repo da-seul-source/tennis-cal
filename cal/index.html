@@ -366,11 +366,8 @@
   .gd-btn svg { width: 13px; height: 13px; stroke-width: 1.8; }
   .brand, .sync { white-space: nowrap; }
   /* 로그인 안 한 사람: 빨간 안내 띠 (로그인 버튼은 설정 안에) */
-  .p-guest { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 14px; background: #FFEDED; }
-  .p-guest[hidden] { display: none; }
-  .p-guest p { margin: 0; flex: 1; font-size: 12.5px; line-height: 1.5; color: #B42318; }
-  .p-login { flex: none; height: 38px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-weight: 600; color: var(--fg); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .p-login svg { width: 16px; height: 16px; }
+  .lc-ban[hidden] { display: none; }
+  #dlg-prof .lc-ban { margin: 0 0 4px; }
   .lc-ban { margin: 12px 0 0; padding: 10px 8px 10px 12px; border-radius: 14px; background: #FFEDED; color: #B42318; display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 1.45; }
   .lc-ban svg { width: 18px; height: 18px; flex: none; }
   .lc-ban b { display: block; font-size: 13px; font-weight: 700; }
@@ -467,7 +464,7 @@
       <button type="button" data-mode="pay" aria-pressed="false">정산<span class="badge" id="pay-badge" hidden></span></button>
     </div>
     <div class="gd-ban" id="gd-ban" hidden><span class="hi" aria-hidden="true">👋</span><div><b>처음이세요?</b><span>1분이면 다 알 수 있어요</span></div><button type="button" class="go" id="gd-ban-go">사용법 보기</button><button type="button" class="bx" id="gd-ban-x" aria-label="안내 닫기">✕</button></div>
-    <div class="lc-ban" id="lc-ban" role="note" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>이 기기에만 저장돼요</b>로그인하지 않아서 브라우저 기록을 지우면 사라질 수 있어요.</div><button type="button" class="go" id="lc-login">로그인</button></div>
+    <div class="lc-ban" id="lc-ban" role="note" data-local-note hidden></div>
   </div>
   <div id="view" style="display: contents"></div>
 </div>
@@ -658,7 +655,7 @@
     </div>
     <div class="sh-body">
       <p class="prof-acct" id="p-acct"></p>
-      <div class="p-guest" id="p-guest" hidden><p>로그인하지 않았어요.<br>설정과 일정은 이 기기에만 저장돼요.</p><button type="button" class="p-login" id="p-login"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>로그인</button></div>
+      <div class="lc-ban" id="p-guest" role="note" data-local-note hidden></div>
       <div class="fld"><label for="p-name">이름</label><input id="p-name" type="text" placeholder="정다슬" maxlength="20" autocomplete="off"><small class="hint">참석자 목록에서 '나'로 쓰이는 이름이에요. 다른 사람 캘린더와 똑같이 적어 주세요.</small></div>
       <div class="fld"><span class="lbl">성별</span><div class="gseg" id="p-gender" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-pg="F" aria-pressed="true">여</button><button type="button" data-pg="M" aria-pressed="false">남</button></div></div>
       <div class="fld"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
@@ -1828,7 +1825,6 @@ function avatarUI() {
   const img = new Image(); img.alt = ""; img.referrerPolicy = "no-referrer"; img.onerror = initial; img.src = url;
   box.replaceChildren(img); btn.classList.add("has");
 }
-el("p-login").addEventListener("click", () => { if (PROFILE) applyTheme(PROFILE.theme); el("dlg-prof").close(); login(); });
 el("p-logout").addEventListener("click", async () => {
   el("dlg-prof").close();
   await signOut(auth);
@@ -1973,7 +1969,14 @@ function askLogin(after) {
   el("lg-msg").textContent = "";
   el("dlg-login").showModal();
 }
-el("lc-login").addEventListener("click", () => askLogin(null));
+/* "이 기기에만 저장돼요" 안내: 캘린더 위와 설정 맨 위에 똑같은 것 하나를 쓴다 */
+const LOCAL_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>이 기기에만 저장돼요</b>로그인하지 않아서 브라우저 기록을 지우면 사라질 수 있어요.</div><button type="button" class="go" data-login>로그인</button>';
+document.querySelectorAll("[data-local-note]").forEach(x => { x.innerHTML = LOCAL_NOTE; });
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-login]")) return;
+  if (el("dlg-prof").open) { if (PROFILE) applyTheme(PROFILE.theme); el("dlg-prof").close(); }
+  login();
+});
 el("lg-google").addEventListener("click", () => login(AFTER));
 el("lg-x").addEventListener("click", () => { AFTER = null; el("dlg-login").close(); });
 el("lg-skip").addEventListener("click", () => {
