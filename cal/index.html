@@ -2255,9 +2255,13 @@ el("gc-btn").addEventListener("click", () => {
       if (!r.ok) return;
       const t = await r.text();
       if (!t || t === loaded) return;
-      let last = 0;
-      try { last = +(sessionStorage.getItem("tc-reload") || 0); sessionStorage.setItem("tc-reload", String(Date.now())); } catch (e) {}
-      if (Date.now() - last < 60000) return;   // 혹시 모를 새로고침 반복 막기
+      // 같은 새 버전으로는 한 번만 새로고침한다(캐시 때문에 새로고침해도 예전 화면이 뜨면 계속 반복되는 걸 막기)
+      let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+      const v = t.length + ":" + h;
+      let last = 0, done = "";
+      try { last = +(sessionStorage.getItem("tc-reload") || 0); done = sessionStorage.getItem("tc-reload-v") || ""; } catch (e) {}
+      if (done === v || Date.now() - last < 60000) return;
+      try { sessionStorage.setItem("tc-reload", String(Date.now())); sessionStorage.setItem("tc-reload-v", v); } catch (e) {}
       location.reload();
     } catch (e) {}
   }
