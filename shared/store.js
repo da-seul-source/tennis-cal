@@ -4,8 +4,8 @@
    - 클라우드(cloud): 로그인한 사람. Firestore users/{uid}/events
    - 공유 일정(courts/{id}): 참석자(members) 모두가 같이 보고 고치는 일정. 나만 보는 메모는 users/{uid}/notes/{id}
    나중에 서버(API)를 붙이면 이 파일 안쪽만 바꾸면 된다 */
-import { collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, getDocs, getDoc, query, where, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js";
-import { db } from "./firebase.js?v=267c9144";
+import { collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, getDocs, getDoc, query, where, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js";
+import { db } from "./firebase.js?v=e18295d0";
 
 /* ── 이 기기 저장 ── */
 const LKEY = "tc-local", OKKEY = "tc-local-ok";
@@ -124,12 +124,12 @@ export function joinCourt(id, code) { return updateDoc(courtRef(id), { members: 
 export function updateCourt(id, p) { return updateDoc(courtRef(id), p); }
 /* 나가기 (주최자면 heir 에게 주최자를 넘기고). extra: 참석자 목록 등 같이 고칠 것 */
 export function leaveCourt(id, extra, heir) {
-  const p = Object.assign({}, extra || {}, { members: arrayRemove(ME_UID) });
+  const p = Object.assign({}, extra || {}, { members: arrayRemove(ME_UID), ["unames." + ME_UID]: deleteField() });
   if (heir) p.owner = heir;
   return Promise.all([updateDoc(courtRef(id), p), deleteDoc(noteRef(id)).catch(() => {})]);
 }
 /* 주최자가 참석자 계정을 뺄 때 */
-export function dropMembers(uids) { return { members: arrayRemove(...uids) }; }
+export function dropMembers(uids) { const p = { members: arrayRemove(...uids) }; uids.forEach(u => { p["unames." + u] = deleteField(); }); return p; }
 
 /* 여러 개 한꺼번에 덮어쓰기 ([{ id, data }]). 서버는 400개씩 나눠 쓴다 */
 export async function putAll(items) {

@@ -19,8 +19,8 @@
 <!-- 폰트는 화면 그리기를 막지 않게 뒤에서 받는다 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"></noscript>
-<link rel="stylesheet" href="../shared/tokens.css?v=267c9144">
-<link rel="stylesheet" href="../shared/ui.css?v=267c9144">
+<link rel="stylesheet" href="../shared/tokens.css?v=e18295d0">
+<link rel="stylesheet" href="../shared/ui.css?v=e18295d0">
 <style>
   /* 캘린더에만 쓰는 모양. 공통은 /shared/tokens.css, /shared/ui.css */
 
@@ -240,7 +240,7 @@
   .own-pick .opt { justify-self: start; }
   .btn.wide { width: 100%; height: 46px; border-radius: var(--r-card); font-size: 14px; }
   .btn.del-all { background: var(--soft); color: #C5221F; }
-  /* 초대 링크로 들어온 화면 (미리보기 → 로그인 → 처음 설정 → 참여 확인) */
+  /* 참여 링크로 들어온 화면 (미리보기 → 로그인 → 처음 설정 → 참여 확인) */
   .land { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px)); }
   .land[hidden] { display: none; }
   .land .c { width: min(380px, 100%); display: grid; gap: 14px; }
@@ -460,7 +460,7 @@
 </dialog>
 
 
-<!-- 초대 링크 보내기: 아직 아무도 안 들어온 일정이면 먼저 설명 -->
+<!-- 참여 링크 보내기: 아직 아무도 안 들어온 일정이면 먼저 설명 -->
 <dialog id="dlg-link" aria-labelledby="ln-title">
   <div class="sheet">
     <div class="sh-head"><h2 id="ln-title">참여 링크 보내기</h2><button type="button" class="x" id="ln-x" aria-label="닫기">✕</button></div>
@@ -499,7 +499,7 @@
   </div>
 </dialog>
 
-<!-- 초대 링크로 들어온 화면 -->
+<!-- 참여 링크로 들어온 화면 -->
 <div class="land" id="land" hidden>
   <div class="c" id="land-c"></div>
 </div>
@@ -555,10 +555,10 @@ import {
   reauthenticateWithPopup, reauthenticateWithRedirect, deleteUser,
   onAuthStateChanged, signOut, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-auth.js";
-import { auth } from "../shared/firebase.js?v=267c9144";
-import { esc, el, toast, errText, mountLocalNotes } from "../shared/ui.js?v=267c9144";
-import * as store from "../shared/store.js?v=267c9144";
-import { googleProvider, signInGoogle } from "../shared/auth.js?v=267c9144";
+import { auth } from "../shared/firebase.js?v=e18295d0";
+import { esc, el, toast, errText, mountLocalNotes } from "../shared/ui.js?v=e18295d0";
+import * as store from "../shared/store.js?v=e18295d0";
+import { googleProvider, signInGoogle } from "../shared/auth.js?v=e18295d0";
 
 
 /* 캘린더 주인 = 로그인한 사람. 설정에서 고른 이름·성별이 들어간다.
@@ -1550,7 +1550,7 @@ el("form").addEventListener("submit", e => {
 
 
 /* ════════════ 공유 일정 ════════════
-   일정마다 '초대 링크 보내기' → 링크로 누가 들어오면 같이 보고 고치는 공유 일정이 된다.
+   일정마다 '참여 링크 보내기' → 링크로 누가 들어오면 같이 보고 고치는 공유 일정이 된다.
    데이터: courts/{id} (owner 주최자, members 참석자 계정, unames 계정별 저장된 이름, sent 보냈다는 표시)
    링크: invites/{코드} (3시간, 여러 명이 써도 됨, 미리보기용 요약을 같이 담는다) */
 let OPEN_NEXT = null;          // 이 일정이 목록에 들어오면 바로 열기
@@ -1585,7 +1585,7 @@ function courtData(ev) {
     unames: { [me]: ME }, createdAt: ev.createdAt || Date.now()
   };
 }
-/* 초대 링크 만들고 카톡 등으로 보내기. 공유 창은 누른 순간에 열어야 해서 저장은 기다리지 않는다 */
+/* 참여 링크 만들고 카톡 등으로 보내기. 공유 창은 누른 순간에 열어야 해서 저장은 기다리지 않는다 */
 function sendLink(ev) {
   const code = randCode();
   const inv = { exp: Date.now() + LINK_HOURS * 3600e3, from: ME, p: previewOf(ev) };
@@ -1594,7 +1594,7 @@ function sendLink(ev) {
   const url = location.origin + location.pathname + "?j=" + code;
   shareOut(inviteText(ev, url, inv.exp));
 }
-/* 초대 링크 카톡 문구 (같이 정한 모양) */
+/* 참여 링크 카톡 문구 (같이 정한 모양) */
 function inviteText(ev, url, exp) {
   const day = dateShort(ev.date), cap = ev.capF + ev.capM;
   const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
@@ -1611,7 +1611,7 @@ function inviteText(ev, url, exp) {
     if (names.length) L.push("· " + names.join(", "));
     if (want.length) L.push("· " + want.join(", ") + " 더 구해요!");
   }
-  L.push("", "👇 초대 링크는 " + expText(exp) + "에 만료돼요!", url);
+  L.push("", "👇 참여 링크는 " + expText(exp) + "에 만료돼요!", url);
   return L.join("\n");
 }
 /* 만료 시각 (한국 시간): 15:42 / 날이 바뀌면 내일 01:10 */
@@ -1783,7 +1783,7 @@ async function joinShow() {
     let c = null; try { c = await store.getCourt(inv.cid); } catch (e) {}
     if (c && Array.isArray(c.members) && c.members.indexOf(USER.uid) >= 0) return joinDone(inv, "이미 참여한 일정이에요.");
   }
-  if (inv.exp < Date.now()) return landMsg("링크가 만료됐어요", "초대 링크는 " + LINK_HOURS + "시간 동안만 열려요. 보낸 사람에게 새 링크를 받아 주세요.");
+  if (inv.exp < Date.now()) return landMsg("링크가 만료됐어요", "참여 링크는 " + LINK_HOURS + "시간 동안만 열려요. 보낸 사람에게 새 링크를 받아 주세요.");
   if (!USER) {
     return land('<p class="from">' + esc(inv.from || "친구") + '님의 일정</p><h1>' + invTitle(inv) + '</h1>' + invSummary(inv) +
       '<button type="button" class="gbtn" id="j-login">' + GSVG + 'Google로 로그인하고 계속</button>' +
