@@ -694,7 +694,9 @@ import {
    누가 뭘 할 수 있는지는 Firestore 보안 규칙(firestore.rules)이 정한다. */
 const firebaseConfig = {
   apiKey: "AIzaSyAAUYmz7Xc-8BDccnr54Z3VKV3pX0qvv3E",
-  authDomain: "tennis-cal-96495.firebaseapp.com",
+  // 로그인 처리 파일(/__/auth/)을 우리 주소에 직접 둔다: 아이폰 홈 화면 앱이 다른 주소의 로그인 결과를 막아서,
+  // 그리고 구글 계정 선택 화면에 firebaseapp.com 대신 tenniszip.com 이 보이게. 내 컴퓨터에서 열 때만 원래 주소
+  authDomain: /^(dev\.)?tenniszip\.com$/.test(location.hostname) ? location.hostname : "tennis-cal-96495.firebaseapp.com",
   projectId: "tennis-cal-96495",
   storageBucket: "tennis-cal-96495.firebasestorage.app",
   messagingSenderId: "820729296126",
