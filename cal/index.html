@@ -19,8 +19,8 @@
 <!-- 폰트는 화면 그리기를 막지 않게 뒤에서 받는다 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"></noscript>
-<link rel="stylesheet" href="../shared/tokens.css?v=fd6e4c28">
-<link rel="stylesheet" href="../shared/ui.css?v=fd6e4c28">
+<link rel="stylesheet" href="../shared/tokens.css?v=267c9144">
+<link rel="stylesheet" href="../shared/ui.css?v=267c9144">
 <style>
   /* 캘린더에만 쓰는 모양. 공통은 /shared/tokens.css, /shared/ui.css */
 
@@ -219,6 +219,34 @@
   .gc-chip:not([hidden]) ~ .gd-btn { width: 32px; padding: 0; justify-content: center; }
   .gc-chip:not([hidden]) ~ .gd-btn .gd-lb { display: none; }
   .tr:has(.gc-chip:not([hidden])) .sync { display: none; }
+  /* ── 공유 일정 ── */
+  .stag { font-size: 11px; font-weight: 700; line-height: 16px; color: var(--tint-fg); background: var(--tint); border-radius: var(--r-pill); padding: 1px 8px; }
+  .v-ppl .v-lh { justify-content: flex-start; gap: var(--s1); }
+  .v-ppl .v-lh .cnt { font-weight: 400; padding: 0; }
+  .v-ppl .v-lh .lnk { margin-left: auto; }
+  .v-lh .lnk.lk svg { color: var(--tint-fg); background: var(--tint); padding: 3px; }
+  .rules { margin: 0; padding: var(--s3) 14px; border-radius: var(--r-card); background: var(--soft); display: grid; gap: var(--s2); font-size: 12px; color: var(--fg); list-style: none; }
+  .rules li { display: flex; gap: var(--s2); line-height: 1.45; }
+  .rules li i { font-style: normal; flex: none; }
+  .own-pick { display: grid; gap: var(--s2); }
+  .own-pick .opt { justify-self: start; }
+  .btn.wide { width: 100%; height: 46px; border-radius: var(--r-card); font-size: 14px; }
+  .btn.del-all { background: var(--soft); color: #C5221F; }
+  /* 참여 링크로 들어온 화면 (미리보기 → 로그인 → 처음 설정 → 참여 확인) */
+  .land { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px)); }
+  .land[hidden] { display: none; }
+  .land .c { width: min(380px, 100%); display: grid; gap: 14px; }
+  .land .from { margin: 0; font-size: 13px; color: var(--fg2); text-align: center; }
+  .land .from.s { font-size: 11px; color: var(--fg3); }
+  .land h1 { margin: 0; font-size: 20px; text-align: center; }
+  .land .dots { display: flex; justify-content: center; gap: 6px; }
+  .land .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  .land .dots i.on { width: 18px; border-radius: var(--r-pill); background: var(--accent-text); }
+  .land .fld input { height: 48px; border: 0; border-radius: var(--r-ctl); background: var(--soft); padding: 0 14px; font-size: 15px; }
+  .land .act { display: flex; align-items: center; justify-content: center; padding: 0; height: 50px; border: 0; border-radius: var(--r-card); font-size: 15px; font-weight: 700; font-family: inherit; background: var(--accent); color: var(--on); }
+  .land .act.sub { background: var(--soft); color: var(--fg2); font-weight: 500; }
+  .land .act:disabled { opacity: .6; }
+  .land .err { text-align: center; }
 </style>
 <script>/* 개발 사이트(dev.tenniszip.com)나 내 컴퓨터에서 열면 DEV 표시 — 운영 사이트와 헷갈리지 않게 */
 (function () { var h = location.hostname; if (!/^dev\.|^localhost$|^127\./.test(h)) return;
@@ -256,6 +284,7 @@
     </div>
     <div class="ban ban-tip" id="gd-ban" hidden><span class="ban-ic" aria-hidden="true">👋</span><div class="ban-t"><b>처음이세요?</b><small>1분이면 다 알 수 있어요</small></div><button type="button" class="go" id="gd-ban-go">사용법 보기</button><button type="button" class="bx" id="gd-ban-x" aria-label="안내 닫기">✕</button></div>
     <div class="ban ban-warn" id="lc-ban" role="note" data-local-note hidden></div>
+    <div class="ban ban-tip" id="sh-ban" role="status" hidden><span class="ban-ic" aria-hidden="true">🔗</span><div class="ban-t"><b id="sh-ban-t"></b><small id="sh-ban-s"></small></div><button type="button" class="bx" id="sh-ban-x" aria-label="안내 닫기">✕</button></div>
   </div>
   <div id="view" style="display: contents"></div>
 </div>
@@ -422,6 +451,51 @@
   </div>
 </dialog>
 
+
+<!-- 참여 링크 보내기: 아직 아무도 안 들어온 일정이면 먼저 설명 -->
+<dialog id="dlg-link" aria-labelledby="ln-title">
+  <div class="sheet">
+    <div class="sh-head"><h2 id="ln-title">참여 링크 보내기</h2><button type="button" class="x" id="ln-x" aria-label="닫기">✕</button></div>
+    <div class="sh-body">
+      <p class="lg-p" style="margin: 0">링크로 누가 들어오면 <b>공유 일정</b>이 돼요.</p>
+      <ul class="rules">
+        <li><i>👥</i>참석자 모두 같이 보고 같이 고칠 수 있어요</li>
+        <li><i>💰</i>정산 금액이 참석자 모두에게 보여요</li>
+        <li><i>🗑️</i>일정 삭제는 주최자(나)만 할 수 있어요</li>
+      </ul>
+      <p class="hint" style="margin: 0">링크는 3시간 동안 여러 명이 쓸 수 있어요. 들어오려면 구글 로그인이 필요해요.</p>
+      <p class="err" id="ln-err" hidden></p>
+    </div>
+    <div class="sh-foot"><span class="sp"></span><button type="button" class="btn primary" id="ln-go">링크 보내기</button></div>
+  </div>
+</dialog>
+
+<!-- 공유 일정 삭제(주최자): 넘기고 나가기 / 모두에게서 삭제 -->
+<dialog id="dlg-own" aria-labelledby="ow-title">
+  <div class="sheet">
+    <div class="sh-head"><h2 id="ow-title">이 일정을 어떻게 할까요?</h2><button type="button" class="x" id="ow-x" aria-label="닫기">✕</button></div>
+    <div class="sh-body">
+      <div class="own-pick" id="ow-pass">
+        <span class="lbl">주최자 넘기고 나가기</span>
+        <div class="chips" id="ow-heirs"></div>
+        <small class="hint">고른 사람이 새 주최자가 돼요. 일정은 남고 내 캘린더에서만 사라져요.</small>
+        <button type="button" class="btn primary wide" id="ow-pass-go" disabled>넘기고 나가기</button>
+      </div>
+      <div class="own-pick">
+        <span class="lbl">모두에게서 삭제</span>
+        <small class="hint" id="ow-all-n"></small>
+        <button type="button" class="btn del-all wide" id="ow-all-go">모두에게서 삭제</button>
+      </div>
+      <p class="err" id="ow-err" hidden></p>
+    </div>
+  </div>
+</dialog>
+
+<!-- 참여 링크로 들어온 화면 -->
+<div class="land" id="land" hidden>
+  <div class="c" id="land-c"></div>
+</div>
+
 <!-- 로그인했는데 이 기기에 로그인 전 기록이 있을 때 -->
 <dialog id="dlg-move" aria-labelledby="mv-title">
   <div class="sheet">
@@ -473,10 +547,10 @@ import {
   reauthenticateWithPopup, reauthenticateWithRedirect, deleteUser,
   onAuthStateChanged, signOut, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-auth.js";
-import { auth } from "../shared/firebase.js?v=fd6e4c28";
-import { esc, el, toast, errText, mountLocalNotes } from "../shared/ui.js?v=fd6e4c28";
-import * as store from "../shared/store.js?v=fd6e4c28";
-import { googleProvider, signInGoogle } from "../shared/auth.js?v=fd6e4c28";
+import { auth } from "../shared/firebase.js?v=267c9144";
+import { esc, el, toast, errText, mountLocalNotes } from "../shared/ui.js?v=267c9144";
+import * as store from "../shared/store.js?v=267c9144";
+import { googleProvider, signInGoogle } from "../shared/auth.js?v=267c9144";
 
 
 /* 캘린더 주인 = 로그인한 사람. 설정에서 고른 이름·성별이 들어간다.
@@ -490,11 +564,13 @@ let PROFILE = null;     // users/{uid} 문서: { name, gender, theme }
 function isGuest() { return !USER; }
 /* 일정 목록이 바뀔 때마다 (이 기기든 서버든) */
 function onEvents(docs, meta) {
-  events = docs.map(d => normalize(d.id, d.data)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  events = docs.map(d => normalize(d.id, d.data, d.shared)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   el("sync").hidden = !meta.pending;
   if (meta.fromServer) eventsFromServer = true;
+  if (meta.fromServer) sharedNotices();
   render();
   if (viewId) renderDetail();
+  if (OPEN_NEXT && findEvent(OPEN_NEXT) && !document.querySelector("dialog[open]")) { const ev = findEvent(OPEN_NEXT); OPEN_NEXT = null; openView(ev); }
   if (!meta.local) gcalSoon();
 }
 
@@ -557,13 +633,33 @@ function settleOf(courtFee, ballPrice, balls, names, entryFee, hosts) {
 function subj(n) { return n === ME ? "나는" : esc(n) + "은(는)"; }
 function listStr(arr) { return arr.map(n => n === ME ? "나" : n).join("·"); }
 
+/* 공유 일정에서 '나': 계정 번호(uid)로 찾은 내 이름(저장된 이름)을 화면에서는 ME 로 바꿔 쓴다.
+   (이름을 바꿨거나 '박민준 2'로 들어온 경우). 저장할 때는 toS 로 되돌린다 */
+function sharedMap(d) {
+  const me = USER ? USER.uid : "";
+  const un = d.unames && typeof d.unames === "object" ? d.unames : {};
+  const mp = (Array.isArray(d.participants) ? d.participants : []).find(p => p && p.uid && p.uid === me);
+  const my = str(un[me] || (mp && mp.name) || "");
+  if (!my || my === ME) return { toV: n => n, toS: n => n };
+  const alt = ME + " (다른)";
+  return { toV: n => n === my ? ME : n === ME ? alt : n, toS: n => n === ME ? my : n === alt ? ME : n };
+}
 /* Firestore 문서 → 화면용 객체 */
-function normalize(id, d) {
+function normalize(id, d, shared) {
   d = d || {};
+  let M = null;
+  if (shared) {
+    M = sharedMap(d);
+    const v = a => Array.isArray(a) ? a.map(x => M.toV(str(x))) : a;
+    d = Object.assign({}, d, {
+      participants: (Array.isArray(d.participants) ? d.participants : []).map(p => p && typeof p === "object" ? Object.assign({}, p, { name: M.toV(str(p.name)) }) : p),
+      hosts: v(d.hosts), ballOwners: v(d.ballOwners), paid: v(d.paid), sent: v(d.sent)
+    });
+  }
   const parts = (Array.isArray(d.participants) ? d.participants : [])
     .map(p => typeof p === "string" ? { id: uid(), name: p, gender: "", at: 0 } : p)
     .filter(p => p && str(p.name))
-    .map(p => ({ id: p.id || uid(), name: str(p.name), gender: p.gender === "F" || p.gender === "M" ? p.gender : "", at: Number(p.at) || 0 }));
+    .map(p => ({ id: p.id || uid(), name: str(p.name), gender: p.gender === "F" || p.gender === "M" ? p.gender : "", at: Number(p.at) || 0, uid: str(p.uid) }));
   const capF = num(d.capF), capM = num(d.capM);
   const club = d.kind === "club" || d.feeMode === "entry";
   // 예약자·캔볼: 예전 데이터는 한 명(host, ballOwner), 지금은 여러 명(hosts, ballOwners)
@@ -593,7 +689,26 @@ function normalize(id, d) {
     createdAt: Number(d.createdAt) || 0
   };
   ev.names = ev.ins.map(p => p.name);
+  ev.shared = !!shared;
+  if (shared) {
+    // 공유 일정: 주최자·참석자 계정, 정산은 각자 표시 (받는 사람: paid, 보내는 사람: sent)
+    ev.owner = str(d.owner); ev.members = Array.isArray(d.members) ? d.members.slice() : [];
+    ev.isOwner = !!USER && ev.owner === USER.uid;
+    ev.unames = d.unames && typeof d.unames === "object" ? d.unames : {};
+    ev.sent = Array.isArray(d.sent) ? d.sent.map(str) : [];
+    ev.toS = M.toS;
+    ev.myPaid = ev.sent.indexOf(ME) >= 0;
+    if (!ev.mine) {
+      const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, club ? ev.entryFee : 0, ev.hosts);
+      ev.myDue = club ? ev.entryFee : ev.names.indexOf(ME) >= 0 && s.total ? Math.max(0, s.due(ME)) : 0;
+    }
+  }
   return ev;
+}
+/* 공유 일정 참석자 이름 (계정 번호로) */
+function memberName(ev, u) {
+  const p = ev.participants.find(x => x.uid === u);
+  return p ? p.name : str(ev.unames[u]) || "참석자";
 }
 /* 내 코트에서 정산 받을 사람: 나와 다른 예약자를 뺀 참석자 */
 function payers(ev) { return sortFM(ev.ins).map(p => p.name).filter(n => n !== ME && ev.hosts.indexOf(n) < 0); }
@@ -675,6 +790,7 @@ function card(ev) {
     (ev.kind === "club" ? '<span class="club">' + esc(ev.clubTag || "행사") + '</span>' : '') +
     (ev.type && ev.type !== "교류전" ? '<span class="type">' + esc(ev.type) + '</span>' : '') +
     (ev.ball ? ballSvg("내가 캔볼 챙김") : '') +
+    (ev.shared && ev.members.length > 1 ? '<span class="stag">공유</span>' : '') +
     (!past && left > 0 ? '<span class="short">' + shortText(ev) + '</span>' : '') +
     '<span class="stat">' + settle + '</span></div>' +
     '<div class="r2"><span class="time">' + esc(ev.start || "--:--") + ' – ' + esc(ev.end || "--:--") + '</span>' + money + '</div></div>' +
@@ -839,12 +955,18 @@ el("view").addEventListener("click", e => {
   openView(ev);
 });
 function togglePaid(ev, name) {
-  const has = ev.paid.indexOf(name) >= 0;
-  store.patch(ev.id, { paid: has ? ev.paid.filter(n => n !== name) : ev.paid.concat(name) }, { paid: has ? arrayRemove(name) : arrayUnion(name) })
+  const has = ev.paid.indexOf(name) >= 0, sn = ev.shared ? ev.toS(name) : name;
+  store.patch(ev.id, { paid: has ? ev.paid.filter(n => n !== name) : ev.paid.concat(name) }, { paid: has ? arrayRemove(sn) : arrayUnion(sn) })
     .catch(err => toast("저장하지 못했어요. " + errText(err), true));
 }
 function toggleMyPaid(ev) {
-  store.patch(ev.id, { myPaid: !ev.myPaid })
+  // 공유 일정: 내가 보냈다는 표시(sent). 받는 사람은 자기 쪽에서 따로 '받음'을 누른다
+  if (ev.shared && ev.kind !== "club") {
+    const my = ev.toS(ME);
+    store.patch(ev.id, {}, { sent: ev.myPaid ? arrayRemove(my) : arrayUnion(my) }).catch(err => toast("저장하지 못했어요. " + errText(err), true));
+    return;
+  }
+  store.patch(ev.id, ev.shared ? {} : { myPaid: !ev.myPaid }, ev.shared ? { sent: ev.myPaid ? arrayRemove(ev.toS(ME)) : arrayUnion(ev.toS(ME)) } : undefined)
     .catch(err => toast("저장하지 못했어요. " + errText(err), true));
 }
 el("view").addEventListener("keydown", e => {
@@ -878,7 +1000,8 @@ function renderDetail() {
   el("v-bracket").href = bracketLink(ev);
   el("v-tags").innerHTML = (club ? '<span class="club">' + esc(ev.clubTag || "행사") + '</span>' : '') +
     (ev.type && ev.type !== "교류전" ? '<span class="type">' + esc(ev.type) + '</span>' : '') +
-    (ev.ball ? ballSvg("내가 캔볼 챙김") : '');
+    (ev.ball ? ballSvg("내가 캔볼 챙김") : '') +
+    (ev.shared && ev.members.length > 1 ? '<span class="stag">공유</span>' : '');
 
   const who = n => n === ME ? "나" : esc(n || "") || '<span style="color: var(--fg3)">미정</span>';
   const cap = ev.capF + ev.capM;
@@ -915,24 +1038,28 @@ function renderDetail() {
         (others.length ? '<small>받음 ' + got + '/' + others.length + '</small>' : '') + '</div>' +
       (others.length ? others.map(n => {
         const d = s.due(n);
-        return '<div class="prow"><span class="nm">' + esc(n) + '</span><span class="st"></span><span class="amt">' + (s.total ? (d < 0 ? "줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
+        const st = ev.shared && ev.sent.indexOf(n) >= 0 && ev.paid.indexOf(n) < 0 ? '<span class="st ok">보냈대요</span>' : '<span class="st"></span>';
+        return '<div class="prow"><span class="nm">' + esc(n) + '</span>' + st + '<span class="amt">' + (s.total ? (d < 0 ? "줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
           toggle('data-vpay="' + esc(n) + '"', ev.paid.indexOf(n) >= 0, d < 0 ? "줌" : "받음", d < 0 ? "안 줌" : "안 받음") + '</div>';
       }).join("") : '<div class="calc" style="border: 0">정산할 사람이 없어서 정산 완료로 표시돼요.</div>') +
       '</div>';
   } else {
     // 남 코트·행사: 내가 보낼 돈 한 줄
     const due = club ? ev.entryFee : ev.myDue;
+    const st = !ev.shared || club || !ev.myPaid ? '<span class="st"></span>'
+      : ev.paid.indexOf(ME) >= 0 ? '<span class="st ok">확인됨</span>' : '<span class="st">확인 대기</span>';
     settle = '<div class="sbox">' + (club ? '<div class="calc">참가비 (1인) ' + amt(ev.entryFee) + '</div>' : '') +
-      '<div class="prow"><span class="nm">' + (ev.host ? who(ev.host) + "에게" : "내 몫") + '</span><span class="st"></span><span class="amt">' + (due ? won(due) : "") + '</span>' +
+      '<div class="prow"><span class="nm">' + (ev.host ? who(ev.host) + "에게" : "내 몫") + '</span>' + st + '<span class="amt">' + (due ? won(due) : "") + '</span>' +
       toggle("data-vmypay", ev.myPaid, "보냄", "안 보냄") + '</div></div>';
   }
 
   el("v-body").innerHTML =
     kv +
-    '<div class="v-sec v-ppl"><div class="v-lh"><span class="lbl">참석자</span><span class="cnt">' + headCount + '</span></div>' + (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div>' +
+    '<div class="v-sec v-ppl"><div class="v-lh"><span class="lbl">참석자</span><span class="cnt">(' + headCount + ')</span>' +
+      (past ? '' : '<button type="button" class="lnk lk" data-link><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>참여 링크 보내기</button>') + '</div>' + (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div>' +
     '<div class="v-sec"><div class="v-lh"><span class="lbl">정산</span>' +
       (ev.mine && unpaid(ev).length ? '<button type="button" class="lnk" data-share="pay"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9l-1 3.6c-.1.3.3.6.6.4l4.3-2.9c.3 0 .6.1.9.1 5 0 9-3.1 9-7s-4-7.1-9-7.1z\"/></svg>정산 요청</button>' : '') + '</div>' + settle + '</div>' +
-    (ev.memo ? '<div class="v-sec"><span class="lbl">메모</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '');
+    (ev.memo ? '<div class="v-sec"><span class="lbl">메모' + (ev.shared ? " (나만 보여요)" : "") + '</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '');
 }
 el("v-share").addEventListener("click", () => { const ev = findEvent(viewId); if (ev) shareOut(shareText(ev, "ev")); });
 /* ---------- 카톡 공유: 공유 창(카카오톡 → 방 고르기), 안 되면 복사 ---------- */
@@ -1012,6 +1139,7 @@ el("v-body").addEventListener("click", e => {
   if (!ev) return;
   const sh = e.target.closest("[data-share]");
   if (sh) { shareOut(shareText(ev, sh.dataset.share)); return; }
+  if (e.target.closest("[data-link]")) { startLink(ev); return; }
   const b = e.target.closest("[data-vpay]");
   if (b) { togglePaid(ev, b.dataset.vpay); return; }
   if (e.target.closest("[data-vmypay]")) toggleMyPaid(ev);
@@ -1063,7 +1191,8 @@ function renderCaps() { el("f-capf").textContent = F.capF; el("f-capm").textCont
 function renderPeople() {
   const ins = ordered(F.people);
   const g = p => '<button type="button" class="g" data-gt="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 성별 바꾸기">' + (p.gender === "M" ? "남" : "여") + '</button>';
-  const x = p => '<button type="button" class="rm" data-rm="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 빼기">✕</button>';
+  const canRm = p => !F.shared || !p.uid || F.isOwner || (USER && p.uid === USER.uid);
+  const x = p => canRm(p) ? '<button type="button" class="rm" data-rm="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 빼기">✕</button>' : '';
   const open = F.capF + F.capM ? Math.max(0, F.capF + F.capM - ins.length) : 0;
   el("f-people").innerHTML = ins.map(p => '<span class="person">' + esc(p.name) + g(p) + x(p) + '</span>').join("") +
     '<span class="person open">빈자리</span>'.repeat(open);
@@ -1093,7 +1222,7 @@ function renderSettle() {
   const mine = F.kind !== "club" && hosts.indexOf(ME) >= 0;
   const payee = F.kind === "club" ? F.host : listStr(hosts);
   const entry = F.kind === "club";
-  const theirs = !entry && !mine;          // 남 코트: 내가 낼 돈만
+  const theirs = !entry && !mine && !F.shared;   // 남 코트: 내가 낼 돈만 (공유 일정은 코트비를 같이 적는다)
   const myDue = theirs ? num(el("f-due").value) : 0;
   el("f-entry-box").hidden = !entry;
   el("f-due-box").hidden = !theirs;
@@ -1193,6 +1322,8 @@ function openForm(dateKey, ev) {
   el("f-title").textContent = ev ? "일정 수정" : "일정 등록";
   el("f-submit").textContent = ev ? "저장" : "등록";
   el("f-del").hidden = !ev;
+  el("f-del").textContent = ev && ev.shared && !ev.isOwner ? "이 일정에서 나가기" : "삭제";
+  el("f-del").dataset.confirm = "";
   el("f-err").hidden = true;
   el("f-place").value = ev ? ev.place : "";
   el("f-court").value = ev ? ev.court : "";
@@ -1218,7 +1349,9 @@ function openForm(dateKey, ev) {
     owners: ev ? ev.balls.slice() : [ME],
     paid: ev ? ev.paid.slice() : [],
     kind: ev ? ev.kind : "court",
-    clubTag: ev ? ev.clubTag : ""
+    clubTag: ev ? ev.clubTag : "",
+    shared: !!(ev && ev.shared), isOwner: !!(ev && ev.isOwner),
+    sent: ev && ev.shared ? ev.sent.slice() : []
   };
   F.g = nextGender();
   renderForm();
@@ -1323,14 +1456,18 @@ document.addEventListener("click", e => { if (e.target.closest("[data-close]")) 
 el("f-del").addEventListener("click", () => {
   const id = editingId;
   if (!id) return;
-  const b = el("f-del");
+  const b = el("f-del"), ev = findEvent(id);
+  // 공유 일정 주최자: 다른 참석자가 있으면 넘기고 나갈지 / 모두에게서 지울지 고른다
+  if (ev && ev.shared && ev.isOwner && ev.members.length > 1) { el("dlg").close(); openOwn(ev); return; }
+  const label = ev && ev.shared && !ev.isOwner ? "이 일정에서 나가기" : "삭제";
   if (b.dataset.confirm !== "1") {        // 한 번 더 눌러야 지운다
     b.dataset.confirm = "1";
-    b.textContent = "정말 삭제";
-    setTimeout(() => { b.dataset.confirm = ""; b.textContent = "삭제"; }, 3000);
+    b.textContent = ev && ev.shared && !ev.isOwner ? "정말 나가기" : "정말 삭제";
+    setTimeout(() => { b.dataset.confirm = ""; b.textContent = label; }, 3000);
     return;
   }
-  b.dataset.confirm = ""; b.textContent = "삭제";
+  b.dataset.confirm = ""; b.textContent = label;
+  if (ev && ev.shared && !ev.isOwner) { el("dlg").close(); leaveShared(ev); return; }
   el("dlg").close();
   gcalWake();
   store.remove(id)
@@ -1369,6 +1506,7 @@ el("form").addEventListener("submit", e => {
   };
 
   const old = editingId ? findEvent(editingId) : null;
+  if (old && old.shared) { saveShared(old, payload); return; }
   el("dlg").close();
   gcalWake();
   selDate = date;
@@ -1388,6 +1526,318 @@ el("form").addEventListener("submit", e => {
   }
 });
 
+
+/* ════════════ 공유 일정 ════════════
+   일정마다 '참여 링크 보내기' → 링크로 누가 들어오면 같이 보고 고치는 공유 일정이 된다.
+   데이터: courts/{id} (owner 주최자, members 참석자 계정, unames 계정별 저장된 이름, sent 보냈다는 표시)
+   링크: invites/{코드} (3시간, 여러 명이 써도 됨, 미리보기용 요약을 같이 담는다) */
+let OPEN_NEXT = null;          // 이 일정이 목록에 들어오면 바로 열기
+const GONE = new Set();        // 내가 나가거나 지운 공유 일정 (빠졌어요 안내를 안 띄운다)
+const LINK_HOURS = 3;
+function evTitle(ev) { return (ev.place || "장소 미정") + (ev.court ? " " + ev.court : ""); }
+function randCode() {
+  const a = new Uint8Array(16); crypto.getRandomValues(a);
+  return Array.from(a, b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+}
+/* 공유 일정에 저장할 값 (화면 이름 → 저장 이름) */
+function storedParts(ev, list) {
+  return list.map(p => { const o = { id: p.id, name: ev.toS ? ev.toS(p.name) : p.name, gender: p.gender || "", at: p.at || Date.now() }; if (p.uid) o.uid = p.uid; return o; });
+}
+/* 링크 미리보기에 보일 요약 */
+function previewOf(ev) {
+  const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, ev.kind === "club" ? ev.entryFee : 0, ev.hosts);
+  return { date: ev.date, start: ev.start, end: ev.end, place: ev.place, court: ev.court, type: ev.type, capF: ev.capF, capM: ev.capM,
+    names: sortFM(ev.ins).map(p => p.name), per: s.total && s.n ? s.per : 0, kind: ev.kind, clubTag: ev.clubTag };
+}
+/* 내 일정 → 공유 일정으로 옮길 때 값 */
+function courtData(ev) {
+  const club = ev.kind === "club", me = USER.uid;
+  return {
+    date: ev.date, start: ev.start, end: ev.end, place: ev.place, court: ev.court, gameType: ev.type,
+    capF: ev.capF, capM: ev.capM, capacity: ev.capF + ev.capM,
+    courtFee: ev.courtFee, ballPrice: ev.ballPrice, kind: ev.kind, clubTag: ev.clubTag,
+    feeMode: club ? "entry" : "split", entryFee: ev.entryFee,
+    hosts: ev.hosts.slice(), host: club ? ev.host : "", ballOwners: ev.balls.slice(),
+    participants: ev.participants.map(p => { const o = { id: p.id, name: p.name, gender: p.gender || "", at: p.at || Date.now() }; if (p.name === ME) o.uid = me; return o; }),
+    paid: ev.paid.slice(), sent: !ev.mine && ev.myPaid ? [ME] : [],
+    unames: { [me]: ME }, createdAt: ev.createdAt || Date.now()
+  };
+}
+/* 참여 링크 만들고 카톡 등으로 보내기. 공유 창은 누른 순간에 열어야 해서 저장은 기다리지 않는다 */
+function sendLink(ev) {
+  const code = randCode();
+  const inv = { exp: Date.now() + LINK_HOURS * 3600e3, from: ME, p: previewOf(ev) };
+  const job = ev.shared ? store.makeInvite(code, ev.id, inv) : store.shareStart(ev.id, courtData(ev), ev.memo, code, inv);
+  job.catch(err => toast("링크를 만들지 못했어요. " + errText(err), true));
+  const url = location.origin + location.pathname + "?j=" + code;
+  shareOut("🎾 " + dateShort(ev.date) + (ev.start ? " " + hourText(ev.start) : "") + " " + evTitle(ev) + "\n같이 칠 사람은 아래 링크로 참여해 주세요. (" + LINK_HOURS + "시간 동안 열려요)\n" + url);
+}
+let LINK_EV = null;
+function startLink(ev) {
+  if (isGuest()) return askLogin();
+  if (!PROFILE) { AFTER = null; return openProfile(true); }
+  if (ev.shared && ev.members.length > 1) return sendLink(ev);
+  LINK_EV = ev.id;
+  el("ln-err").hidden = true;
+  el("dlg-link").showModal();
+}
+el("ln-go").addEventListener("click", () => { const ev = findEvent(LINK_EV); el("dlg-link").close(); if (ev) sendLink(ev); });
+el("ln-x").addEventListener("click", () => el("dlg-link").close());
+
+/* 공유 일정 저장: 폼 값을 저장 이름으로 바꾸고, 계정 연결된 사람이 빠졌으면 members 에서도 뺀다 */
+function saveShared(old, pl) {
+  const club = pl.kind === "club", me = USER.uid;
+  const people = F.people;
+  const names = people.map(p => p.name);
+  const data = {
+    date: pl.date, start: pl.start, end: pl.end, place: pl.place, court: pl.court, gameType: pl.gameType,
+    capF: pl.capF, capM: pl.capM, capacity: pl.capacity,
+    courtFee: club ? 0 : num(el("f-fee").value), ballPrice: club ? 0 : num(el("f-bprice").value),
+    kind: pl.kind, clubTag: pl.clubTag, feeMode: pl.feeMode, entryFee: pl.entryFee,
+    hosts: pl.hosts.map(old.toS), host: club ? pl.host : "", ballOwners: pl.ballOwners.map(old.toS),
+    participants: storedParts(old, people),
+    paid: F.paid.filter(n => names.indexOf(n) >= 0).map(old.toS),
+    sent: F.sent.filter(n => names.indexOf(n) >= 0).map(old.toS),
+    memo: pl.memo
+  };
+  const gone = old.participants.filter(p => p.uid && !people.some(q => q.uid === p.uid)).map(p => p.uid);
+  el("dlg").close();
+  gcalWake();
+  selDate = pl.date; const d = parse(pl.date); view = { y: d.getFullYear(), m: d.getMonth() }; render();
+  // 내가 나를 뺐으면(주최자 아님) = 이 일정에서 나가기
+  if (gone.indexOf(me) >= 0 && !old.isOwner) {
+    delete data.memo;
+    GONE.add(old.id);
+    store.leaveCourt(old.id, data).then(() => toast("이 일정에서 나왔어요. 내 캘린더에서 사라졌어요.")).catch(err => toast("저장하지 못했어요. " + errText(err), true));
+    return;
+  }
+  const others = gone.filter(u => u !== me);
+  const cloud = others.length && old.isOwner ? Object.assign({}, data, { members: arrayRemove(...others) }) : data;
+  store.patch(old.id, data, cloud).then(() => toast("일정을 저장했어요.")).catch(err => toast("저장하지 못했어요. " + errText(err), true));
+}
+/* 참석자가 이 일정에서 나가기: 내 참석자 칸을 빼고 members 에서도 빠진다 */
+function leaveShared(ev) {
+  GONE.add(ev.id);
+  gcalWake();
+  store.leaveCourt(ev.id, { participants: storedParts(ev, ev.participants.filter(p => p.uid !== USER.uid)) })
+    .then(() => toast("이 일정에서 나왔어요. 내 캘린더에서 사라졌어요."))
+    .catch(err => toast("나가지 못했어요. " + errText(err), true));
+}
+/* 주최자 삭제: 넘기고 나가기 / 모두에게서 삭제 */
+let OWN = null;
+function openOwn(ev) {
+  OWN = { id: ev.id, heir: "" };
+  const others = ev.members.filter(u => u !== USER.uid);
+  el("ow-heirs").innerHTML = others.map(u => '<button type="button" class="opt" data-heir="' + esc(u) + '" aria-pressed="false">' + esc(memberName(ev, u)) + '</button>').join("");
+  el("ow-pass-go").disabled = true;
+  el("ow-all-n").textContent = "참석자 " + others.length + "명 캘린더에서도 사라져요.";
+  el("ow-all-go").textContent = "모두에게서 삭제"; el("ow-all-go").dataset.confirm = "";
+  el("ow-err").hidden = true;
+  el("dlg-own").showModal();
+}
+el("ow-heirs").addEventListener("click", e => {
+  const b = e.target.closest("[data-heir]"); if (!b || !OWN) return;
+  OWN.heir = b.dataset.heir;
+  el("ow-heirs").querySelectorAll("[data-heir]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  el("ow-pass-go").disabled = false;
+});
+el("ow-x").addEventListener("click", () => el("dlg-own").close());
+el("ow-pass-go").addEventListener("click", () => {
+  const ev = OWN && findEvent(OWN.id); if (!ev || !OWN.heir) return;
+  const heir = OWN.heir, nm = memberName(ev, heir);
+  el("dlg-own").close(); GONE.add(ev.id); gcalWake();
+  store.leaveCourt(ev.id, { participants: storedParts(ev, ev.participants.filter(p => p.uid !== USER.uid)) }, heir)
+    .then(() => toast(nm + "님에게 주최자를 넘기고 나왔어요."))
+    .catch(err => toast("넘기지 못했어요. " + errText(err), true));
+});
+el("ow-all-go").addEventListener("click", () => {
+  const b = el("ow-all-go");
+  if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "정말 모두에게서 삭제"; return; }
+  const ev = OWN && findEvent(OWN.id); if (!ev) return;
+  el("dlg-own").close(); GONE.add(ev.id); gcalWake();
+  store.remove(ev.id).then(() => toast("모두의 캘린더에서 지웠어요.")).catch(err => toast("삭제하지 못했어요. " + errText(err), true));
+});
+
+/* 들어왔어요 / 빠졌어요 안내: 지난번에 본 공유 일정과 비교 (이 기기에 기억) */
+function sharedNotices() {
+  if (!USER) return;
+  const key = "tc-known-" + USER.uid, me = USER.uid;
+  let known = null;
+  try { known = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+  const cur = {}, msgs = [];
+  events.filter(e => e.shared).forEach(ev => { cur[ev.id] = { t: evTitle(ev), d: ev.date, m: ev.members }; });
+  if (known && typeof known === "object") {
+    Object.keys(known).forEach(id => {
+      if (cur[id] || GONE.has(id)) return;
+      msgs.push(["'" + known[id].t + "' 일정에서 빠졌어요", "주최자가 나를 빼거나 일정을 지웠어요."]);
+    });
+    events.filter(e => e.shared && e.isOwner && known[e.id]).forEach(ev => {
+      const was = known[ev.id].m || [];
+      const fresh = ev.members.filter(u => u !== me && was.indexOf(u) < 0);
+      if (fresh.length) msgs.push([fresh.map(u => memberName(ev, u)).join(", ") + "님이 들어왔어요", was.length <= 1 ? "'" + evTitle(ev) + "' 일정이 공유 일정이 됐어요." : "'" + evTitle(ev) + "' 일정"]);
+    });
+  }
+  try { localStorage.setItem(key, JSON.stringify(cur)); } catch (e) {}
+  if (msgs.length) showShBan(msgs);
+}
+function showShBan(msgs) {
+  el("sh-ban-t").textContent = msgs[0][0] + (msgs.length > 1 ? " 외 " + (msgs.length - 1) + "건" : "");
+  el("sh-ban-s").textContent = msgs[0][1];
+  el("sh-ban").hidden = false;
+}
+el("sh-ban-x").addEventListener("click", () => { el("sh-ban").hidden = true; });
+
+/* 탈퇴 전: 공유 일정마다 주최자를 넘기고(먼저 들어온 사람에게) 나가고, 넘길 사람이 없으면 지운다 */
+async function leaveAllShared() {
+  for (const ev of events.filter(e => e.shared)) {
+    const rest = storedParts(ev, ev.participants.filter(p => p.uid !== USER.uid));
+    const others = ev.members.filter(u => u !== USER.uid);
+    GONE.add(ev.id);
+    if (ev.isOwner && !others.length) await store.remove(ev.id);
+    else await store.leaveCourt(ev.id, { participants: rest }, ev.isOwner ? others[0] : "");
+  }
+}
+
+/* ── 링크로 들어온 사람: 미리보기 → 로그인 → (처음이면) 이름·성별 → 참여 확인 → (같은 이름이면) 나인지 확인 ── */
+let JOIN = null;   // { code, inv }
+(function () {
+  let c = "";
+  try {
+    const q = new URLSearchParams(location.search).get("j");
+    if (q) { sessionStorage.setItem("tc-join", q); history.replaceState(null, "", location.pathname); }
+    c = q || sessionStorage.getItem("tc-join") || "";
+  } catch (e) {}
+  if (/^[a-z0-9]{12,40}$/.test(c)) JOIN = { code: c, inv: null };
+})();
+const GSVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+function land(html) { el("land-c").innerHTML = html; el("land").hidden = false; el("land").scrollTop = 0; }
+function dots(n) { return '<div class="dots" aria-hidden="true">' + [1, 2, 3].map(i => '<i' + (i === n ? ' class="on"' : '') + '></i>').join("") + '</div>'; }
+function invSummary(inv) {
+  const p = inv.p || {};
+  const when = (p.date ? dateShort(p.date) : "") + (p.start ? " " + esc(p.start) + " – " + esc(p.end || "--:--") : "");
+  const cap = (p.capF || 0) + (p.capM || 0);
+  const type = [p.kind === "club" ? (p.clubTag || "행사") : "", p.type && p.type !== "교류전" ? p.type : "", cap ? "여 " + (p.capF || 0) + " · 남 " + (p.capM || 0) : ""].filter(Boolean).join(" · ");
+  const row = (k, v) => v ? '<div class="irow"><span>' + k + '</span><b>' + v + '</b></div>' : '';
+  return '<div class="ibox">' + row("일시", when) + row("유형", esc(type)) + row("참석", esc((p.names || []).join(", "))) + row("1인 금액", p.per ? won(p.per) + " (예상)" : "") + '</div>';
+}
+function invTitle(inv) { const p = inv.p || {}; return esc((p.place || "장소 미정") + (p.court ? " " + p.court : "")); }
+function landMsg(t, sub) {
+  land('<h1>' + t + '</h1><p class="from">' + sub + '</p><button type="button" class="act sub" data-jend>캘린더로 가기</button>');
+}
+async function joinShow() {
+  if (!JOIN) return;
+  land('<p class="from">불러오는 중…</p>');
+  try { if (!JOIN.inv) JOIN.inv = await store.getInvite(JOIN.code); }
+  catch (e) { return landMsg("링크를 열지 못했어요", "인터넷 연결을 확인하고 링크를 다시 눌러 주세요."); }
+  const inv = JOIN.inv;
+  if (!inv || !inv.cid) return landMsg("링크를 찾지 못했어요", "주소가 잘렸거나 없어진 링크예요. 보낸 사람에게 다시 받아 주세요.");
+  if (USER) {
+    let c = null; try { c = await store.getCourt(inv.cid); } catch (e) {}
+    if (c && Array.isArray(c.members) && c.members.indexOf(USER.uid) >= 0) return joinDone(inv, "이미 참여한 일정이에요.");
+  }
+  if (inv.exp < Date.now()) return landMsg("링크가 만료됐어요", "참여 링크는 " + LINK_HOURS + "시간 동안만 열려요. 보낸 사람에게 새 링크를 받아 주세요.");
+  if (!USER) {
+    return land('<p class="from">' + esc(inv.from || "친구") + '님의 일정</p><h1>' + invTitle(inv) + '</h1>' + invSummary(inv) +
+      '<button type="button" class="gbtn" id="j-login">' + GSVG + 'Google로 로그인하고 계속</button>' +
+      '<p class="from s">로그인해도 아직 참여되지 않아요. 다음 화면에서 정해요.</p><p class="gate-msg" id="j-msg" role="status"></p>' +
+      '<button type="button" class="lg-skip" data-jend>캘린더로 가기</button>');
+  }
+  if (!PROFILE) return landFirst();
+  landConfirm();
+}
+let JG = "";
+function landFirst() {
+  JG = "";
+  const nm = USER && USER.displayName ? USER.displayName.replace(/\s+/g, "") : "";
+  land(dots(2) + '<h1>처음 오셨네요!</h1><p class="from">참석자 목록에 보일 이름과 성별을 알려 주세요.</p>' +
+    '<div class="fld"><label for="j-name">이름</label><input id="j-name" type="text" maxlength="20" autocomplete="off" value="' + esc(nm) + '"><small class="hint">구글 계정 이름을 넣어 뒀어요. 친구들이 아는 이름으로 바꿔도 돼요.</small></div>' +
+    '<div class="fld"><span class="lbl">성별</span><div class="gseg" id="j-g" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-jg="F" aria-pressed="false">여</button><button type="button" data-jg="M" aria-pressed="false">남</button></div></div>' +
+    '<p class="err" id="j-err" hidden></p><button type="button" class="act" id="j-next">다음</button>' +
+    '<p class="from s">다른 설정(정산 받는 방법·구글 캘린더 등)은 나중에 설정에서 해요.</p>');
+}
+function landConfirm() {
+  const inv = JOIN.inv;
+  land(dots(3) + '<p class="from">' + esc(inv.from || "친구") + '님의 일정 · ' + invTitle(inv) + '</p><h1>이 일정에 참여할까요?</h1>' + invSummary(inv) +
+    '<ul class="rules"><li><i>📅</i>내 캘린더에 이 일정이 들어가요</li><li><i>👥</i>참석자 모두 같이 보고 같이 고칠 수 있어요</li><li><i>💰</i>정산 금액이 참석자 모두에게 보여요</li></ul>' +
+    '<p class="err" id="j-err" hidden></p><button type="button" class="act" id="j-yes">참여하기</button><button type="button" class="act sub" data-jend>참여 안 할래요</button>');
+}
+function landSame(c, slot) {
+  JOIN.court = c; JOIN.slot = slot;
+  let alt = ME, k = 2; while (c.participants.some(p => p.name === alt)) alt = ME + " " + k++;
+  land('<h1>이 사람이 나인가요?</h1><p class="from">참석자에 <b>' + esc(slot.name) + '</b>' + (slot.gender ? ' (' + (slot.gender === "M" ? "남" : "여") + ')' : '') + '이(가) 이미 있어요.</p>' +
+    '<p class="err" id="j-err" hidden></p><button type="button" class="act" id="j-me">네, 저예요</button><button type="button" class="act sub" id="j-notme">아니요, 다른 사람이에요</button>' +
+    '<p class="from s">아니요를 고르면 \'' + esc(alt) + '\'(으)로 들어가요. 이름은 수정에서 바꿀 수 있어요.</p>');
+}
+function jErr(m) { const x = el("j-err"); if (x) { x.textContent = m; x.hidden = false; } }
+async function joinGo(btn) {
+  const inv = JOIN.inv;
+  btn.disabled = true; btn.textContent = "들어가는 중…";
+  try {
+    await store.joinCourt(inv.cid, JOIN.code);
+    const c = await store.getCourt(inv.cid);
+    if (!c) throw new Error("일정을 열지 못했어요.");
+    c.participants = Array.isArray(c.participants) ? c.participants : [];
+    if (c.participants.some(p => p && p.uid === USER.uid)) return joinDone(inv, "참여했어요. 내 캘린더에 들어갔어요.");
+    const slot = c.participants.find(p => p && !p.uid && str(p.name) === ME);
+    if (slot) return landSame(c, slot);
+    await addMe(c, null);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = "참여하기";
+    jErr(/permission/.test(e && e.code || "") ? "링크가 만료됐거나 쓸 수 없는 링크예요. 보낸 사람에게 새 링크를 받아 주세요." : "참여하지 못했어요. " + errText(e));
+  }
+}
+async function addMe(c, slot) {
+  let ps = c.participants.slice(), myName;
+  if (slot) { ps = ps.map(p => p.id === slot.id ? Object.assign({}, p, { uid: USER.uid, gender: p.gender || ME_GENDER }) : p); myName = slot.name; }
+  else {
+    myName = ME; let k = 2; while (ps.some(p => p.name === myName)) myName = ME + " " + k++;
+    ps.push({ id: uid(), name: myName, gender: ME_GENDER, at: Date.now(), uid: USER.uid });
+  }
+  await store.updateCourt(JOIN.inv.cid, { participants: ps, ["unames." + USER.uid]: myName });
+  joinDone(JOIN.inv, "참여했어요. 내 캘린더에 들어갔어요.");
+}
+function joinEnd() {
+  JOIN = null;
+  try { sessionStorage.removeItem("tc-join"); } catch (e) {}
+  el("land").hidden = true;
+  if (USER && !PROFILE) return openProfile(true);
+  enterApp();
+}
+function joinDone(inv, msg) {
+  const p = inv.p || {};
+  if (p.date) { selDate = p.date; const d = parse(p.date); view = { y: d.getFullYear(), m: d.getMonth() }; }
+  mode = "cal"; OPEN_NEXT = inv.cid;
+  joinEnd();
+  toast(msg);
+  const ev = findEvent(inv.cid);
+  if (ev && !document.querySelector("dialog[open]")) { OPEN_NEXT = null; openView(ev); }
+}
+el("land").addEventListener("click", async e => {
+  const t = e.target;
+  if (t.closest("[data-jend]")) return joinEnd();
+  if (t.closest("#j-login")) { el("j-msg").textContent = ""; try { await login(); } catch (err) {} return; }
+  const g = t.closest("[data-jg]");
+  if (g) { JG = g.dataset.jg; el("j-g").querySelectorAll("[data-jg]").forEach(b => b.setAttribute("aria-pressed", String(b === g))); return; }
+  if (t.closest("#j-next")) {
+    const name = str(el("j-name").value).replace(/\s+/g, "");
+    if (!name) return jErr("이름을 적어 주세요.");
+    if (!JG) return jErr("성별을 골라 주세요.");
+    const b = el("j-next"); b.disabled = true;
+    try {
+      const prof = { name: name, gender: JG, theme: "lime", createdAt: Date.now(), updatedAt: Date.now() };
+      await store.saveProfile(USER.uid, prof);
+      PROFILE = prof; ME = name; ME_GENDER = JG; avatarUI(); applyTheme("lime");
+      landConfirm();
+    } catch (err) { b.disabled = false; jErr("저장하지 못했어요. " + errText(err)); }
+    return;
+  }
+  if (t.closest("#j-yes")) return joinGo(t.closest("#j-yes"));
+  if (t.closest("#j-me") || t.closest("#j-notme")) {
+    const b = t.closest("button"); b.disabled = true;
+    try { await addMe(JOIN.court, t.closest("#j-me") ? JOIN.slot : null); }
+    catch (err) { b.disabled = false; jErr("참여하지 못했어요. " + errText(err)); }
+  }
+});
 
 /* 자정을 넘기거나 오래 켜 두었다가 돌아오면 '오늘'을 다시 맞춘다 */
 document.addEventListener("visibilitychange", () => { if (!document.hidden && document.body.classList.contains("ready")) render(); });
@@ -1574,6 +2024,7 @@ el("del-go").addEventListener("click", async () => {
 async function wipeAccount(u) {
   DELETING = true;
   clearTimeout(gTimer);
+  await leaveAllShared();
   await store.wipeUser(u.uid);
   try { ["tc-gwant", "tc-guide", "tc-gtok"].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem("tc-gtok"); } catch (e) {}
   DELETED = true;
@@ -1717,6 +2168,7 @@ function enterApp() {
   guestUI();
   render();
   el("gd-ban").hidden = guideSeen();
+  if (JOIN) return;
   if (!maybeMove()) runAfter();
 }
 /* ════════════ 사용법 ════════════ */
@@ -1797,6 +2249,7 @@ onAuthStateChanged(auth, async user => {
     const msg = DELETED ? "탈퇴했어요. 그동안 함께해 주셔서 고마워요." : was ? "로그아웃했어요." : "";
     DELETED = false; DELETING = false;
     guestEnter(msg);
+    if (JOIN) joinShow();
     return;
   }
   if (DELETING) return;   // 탈퇴 중이면 다시 불러오지 않는다
@@ -1816,8 +2269,11 @@ onAuthStateChanged(auth, async user => {
     ME = PROFILE.name; ME_GENDER = PROFILE.gender || "F"; avatarUI();
     applyTheme(PROFILE.theme);
     enterApp();
+    if (JOIN) joinShow();
+  } else if (JOIN) {
+    joinShow();          // 링크로 처음 온 사람: '처음 오셨네요' 화면에서 이름·성별
   } else {
-    openProfile(true);   // 처음 로그인: 이름·성별·테마
+    openProfile(true);   // 처음 로그인: 이름·성별
   }
 });
 /* ════════════ 구글 캘린더 자동 반영 ════════════
