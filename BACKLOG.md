@@ -9,8 +9,8 @@
 - [ ] 예전 Firebase 프로젝트 삭제 — `tennis-calendar-38db5`(다슬), `ssh-tennis-calendar`(서나), 빈 `kj-tennis-calendar`
 
 ## 옮겨 올 사람
-- [ ] 경준 (`kj-tennis-calendar-a17e6`, 지금 일정 0건) — 가입하면 UID 받아서 옮기기
-- [ ] 희진 (`hj-tennis-calendar`) — 가입하면 UID 받아서 옮기기 + 예전 캘린더 닫기
+- [x] 경준 — 예전 캘린더 일정 0건이라 옮길 것 없음. tenniszip.com/cal 가입만. 예전 저장소·Firebase(`kj-tennis-calendar-a17e6`, 빈 `kj-tennis-calendar`) 삭제
+- [x] 희진 — 예전 캘린더 일정 0건이라 옮길 것 없음. tenniszip.com/cal 가입만. 예전 저장소·Firebase(`hj-tennis-calendar`) 삭제
 
 ## 기능
 - [ ] **경기 전날 알림** — 웹 푸시(FCM) + 매일 정해진 시간에 보내기(GitHub Actions 무료 / 나중에 Firebase Functions)
