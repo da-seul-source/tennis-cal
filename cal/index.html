@@ -217,8 +217,6 @@
   .gc-row .opt.go { background: var(--accent); color: var(--on); }
   .gc-sel { max-width: 60%; height: 28px; border: 0; border-radius: 999px; background: #fff; color: var(--fg); font: inherit; font-size: 11px; padding: 0 10px; }
   .gc-chip { border: 0; height: 28px; padding: 0 10px; border-radius: 999px; background: #FDECEC; color: #C5221F; font-size: 11px; font-weight: 500; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
-  .gc-chip:not([hidden]) { margin-left: auto; }
-  .gc-chip:not([hidden]) ~ .gear { margin-left: 8px; }
   /* 받는 방법: 종류 · 입력 · 지우기 한 줄씩 */
   .pays { display: flex; flex-direction: column; gap: 6px; }
   .pays:empty { display: none; }
@@ -351,10 +349,48 @@
   .gbtn { width: 100%; height: 50px; border: 0; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.05); font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; }
   .gbtn svg { width: 18px; height: 18px; }
   .gate-msg { min-height: 1.4em; font-size: 12px; color: var(--sun) !important; }
-  .gear { margin-left: auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--soft); color: var(--fg2); display: grid; place-items: center; }
+  .tr { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .gd-btn { height: 32px; border: 0; border-radius: 999px; background: var(--soft); color: var(--fg2); font-size: 12px; font-weight: 500; padding: 0 11px 0 9px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .gd-btn svg { width: 15px; height: 15px; }
+  .brand, .sync { white-space: nowrap; }
+  /* 빨간 칩이 뜨면 자리가 모자라서 사용법은 아이콘만 */
+  .gc-chip:not([hidden]) ~ .gd-btn { width: 32px; padding: 0; justify-content: center; }
+  .gc-chip:not([hidden]) ~ .gd-btn .gd-lb { display: none; }
+  .tr:has(.gc-chip:not([hidden])) .sync { display: none; }
+  .gd-ban { margin: 12px 0 0; padding: 12px 10px 12px 14px; border-radius: 14px; background: var(--accent); color: var(--on); display: flex; align-items: center; gap: 10px; }
+  .gd-ban[hidden] { display: none; }
+  .gd-ban .hi { font-size: 20px; }
+  .gd-ban b { display: block; font-size: 13px; }
+  .gd-ban span { font-size: 12px; opacity: .75; }
+  .gd-ban .go { margin-left: auto; border: 0; background: #fff; color: var(--on); height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .gd-ban .bx { border: 0; background: none; color: var(--on); opacity: .55; width: 26px; height: 30px; font-size: 14px; }
+  .gd-back { width: 32px; height: 32px; margin-left: -6px; border: 0; border-radius: 50%; background: none; color: var(--fg); font-size: 22px; line-height: 1; display: grid; place-items: center; }
+  .gd-back[hidden] { display: none; }
+  .gd-body { gap: 0 !important; padding-top: 0 !important; }
+  .gd-list { list-style: none; margin: 0; padding: 0; }
+  .gd-list button { width: 100%; border: 0; background: none; padding: 14px 2px; display: flex; align-items: center; gap: 12px; text-align: left; border-bottom: 1px solid var(--line); color: var(--fg); }
+  .gd-list li:last-child button { border-bottom: 0; }
+  .gd-list .e { flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--tint); display: grid; place-items: center; font-size: 18px; }
+  .gd-list b { display: block; font-size: 15px; font-weight: 500; }
+  .gd-list small { display: block; margin-top: 2px; color: var(--fg2); font-size: 12px; }
+  .gd-list .ch { margin-left: auto; color: #B0B5BB; font-size: 18px; }
+  .gd-intro { margin: 0 0 6px; font-size: 13px; color: var(--fg2); line-height: 1.5; }
+  .gd-steps { list-style: none; margin: 0; padding: 0; counter-reset: gs; }
+  .gd-steps li { counter-increment: gs; position: relative; padding: 14px 0 14px 36px; border-bottom: 1px solid var(--line); }
+  .gd-steps li:last-child { border-bottom: 0; }
+  .gd-steps li::before { content: counter(gs); position: absolute; left: 0; top: 13px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--on); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .gd-steps h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; }
+  .gd-steps p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--fg2); }
+  .gd-steps p + p { margin-top: 6px; }
+  .gk { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--soft); color: var(--fg); font-size: 12px; font-weight: 500; line-height: 22px; white-space: nowrap; }
+  .gk.a { background: var(--accent); color: var(--on); font-weight: 700; }
+  .gk.t { background: var(--tint); color: var(--tint-fg); }
+  .gk.r { background: #FDECEC; color: #C5221F; }
+  .gd-kt { margin-top: 10px; padding: 12px 14px; border-radius: 4px 14px 14px 14px; background: #FEE500; color: #191919; font-size: 12px; line-height: 1.55; white-space: pre-wrap; max-width: 260px; }
+  .gd-tip { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 12px; line-height: 1.6; color: var(--fg2); }
+  .gd-tip b { color: var(--fg); }
+  .gear { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--soft); color: var(--fg2); display: grid; place-items: center; }
   .gear svg { width: 17px; height: 17px; }
-  .sync:not([hidden]) { margin-left: auto; }
-  .sync:not([hidden]) + .gear { margin-left: 8px; }
   .themes { display: flex; flex-wrap: wrap; gap: 8px; }
   .themes button { width: 38px; height: 38px; border-radius: 50%; border: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); position: relative; }
   .themes button[aria-pressed="true"]::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--fg); }
@@ -378,15 +414,19 @@
   <div class="blk">
     <div class="top">
       <h1 class="brand"><svg class="ball" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="#D5E36B"/><path d="M2.6 3.2C5.3 5 5.3 11 2.6 12.8M13.4 3.2C10.7 5 10.7 11 13.4 12.8" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></svg>테니스 캘린더</h1>
+      <div class="tr">
       <span class="sync" id="sync" hidden>동기화 중…</span>
       <button type="button" class="gc-chip" id="gc-chip" hidden>⚠️ 구글 연결 만료</button>
+      <button type="button" class="gd-btn" id="btn-guide" aria-label="사용법"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span class="gd-lb">사용법</span></button>
       <button type="button" class="gear" id="btn-prof" aria-label="내 캘린더 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      </div>
     </div>
     <div class="seg" role="group" aria-label="보기">
       <button type="button" data-mode="cal" aria-pressed="true">달력</button>
       <button type="button" data-mode="list" aria-pressed="false">다가오는 일정</button>
       <button type="button" data-mode="pay" aria-pressed="false">정산<span class="badge" id="pay-badge" hidden></span></button>
     </div>
+    <div class="gd-ban" id="gd-ban" hidden><span class="hi" aria-hidden="true">👋</span><div><b>처음이세요?</b><span>1분이면 다 알 수 있어요</span></div><button type="button" class="go" id="gd-ban-go">사용법 보기</button><button type="button" class="bx" id="gd-ban-x" aria-label="안내 닫기">✕</button></div>
   </div>
   <div id="view" style="display: contents"></div>
 </div>
@@ -504,6 +544,17 @@
 </dialog>
 
 <!-- ─────────── 내 캘린더 설정 (처음 로그인 때도 이 화면) ─────────── -->
+<dialog id="dlg-guide" aria-labelledby="gd-title">
+  <div class="sheet">
+    <div class="sh-head">
+      <button type="button" class="gd-back" id="gd-back" aria-label="사용법 목록으로" hidden>‹</button>
+      <h2 id="gd-title">사용법</h2>
+      <button type="button" class="x" id="gd-x" aria-label="닫기">✕</button>
+    </div>
+    <div class="sh-body gd-body" id="gd-body"></div>
+  </div>
+</dialog>
+
 <dialog id="dlg-prof" aria-labelledby="p-title">
   <form class="sheet" id="prof-form" novalidate>
     <div class="sh-head">
@@ -1675,7 +1726,72 @@ el("g-login").addEventListener("click", async () => {
 function enterApp() {
   document.body.classList.add("ready");
   render();
+  el("gd-ban").hidden = guideSeen();
 }
+/* ════════════ 사용법 ════════════ */
+const K = (t, c) => '<span class="gk' + (c ? " " + c : "") + '">' + t + '</span>';
+const GUIDE = [
+  { k: "cal", e: "📅", t: "캘린더 사용", s: "일정 등록, 참석자, 달력 보기",
+    steps: [
+      ["일정 등록", "오른쪽 아래 " + K("+ 일정 등록", "a") + "을 눌러요. 내가 잡았거나 같이 치는 코트는 " + K("코트") + ", 클럽 교류전·대회는 " + K("행사") + "를 골라요."],
+      ["코트 정보 채우기", "테니스장, 코트 번호, 날짜, 시간을 넣어요. 유형(혼복·여복…)과 <b>여자·남자 자리 수</b>도 정해 두면 몇 명 더 필요한지 알아서 세 줘요."],
+      ["참석자 추가", "이름을 쓰고 " + K("여") + " " + K("남") + "을 고른 뒤 " + K("추가") + ". 잘못 골랐으면 이름 옆 여/남을 눌러 바꿔요."],
+      ["예약자 고르기", "<b>나</b>를 고르면 내 코트예요. 참석자에게 받을 돈을 계산해요. 다른 사람을 고르면 그 사람 코트라 <b>내가 낼 돈</b>만 적어요."],
+      ["달력에서 보기", "날짜 칸에 시간과 장소가 보여요. <b style=\"color:var(--sun)\">빨간 점</b>은 아직 사람이 모자란 일정, 흐린 칸은 지난 일정이에요. 누르면 자세히 보여요."],
+      ["다가오는 일정", "위 " + K("다가오는 일정") + " 탭에서 앞으로 칠 일정만 모아 봐요."],
+      ["고치기·지우기", "일정을 눌러 " + K("수정", "a") + ". 지우기는 수정 화면 맨 아래 " + K("삭제") + "에 있어요."]
+    ] },
+  { k: "share", e: "💬", t: "공유하기", s: "일정을 카톡으로 보내기",
+    steps: [
+      ["공유하기 누르기", "일정을 누르고 아래 " + K("공유하기") + " → 보낼 카톡방을 골라요. 공유 창이 안 뜨면 복사돼요. 카톡에 붙여넣기만 하면 돼요.",
+        '<div class="gd-kt">🎾 12/20 (일) 양재 테니스\n\n이번 테니스 일정 알려드려요!\n\n📍 장소\n· 양재 3번\n\n🕗 시간\n· 12/20 (일) 20시~22시\n\n👥 참석 (3/4)\n· 김하늘\n· 이준호\n· 박서연\n\n🙋 모집\n· 남자 1명 더 구해요!</div>'],
+      ["모자란 인원도 알아서", "여자·남자 자리 수를 정해 두면 <b>몇 명 더 구하는지</b>까지 붙어서 나가요."],
+      ["문구 바꾸기", "오른쪽 위 ⚙️ → <b>일정 공유 문구</b>에서 첫 인사를 내 말투로 바꿀 수 있어요."]
+    ] },
+  { k: "pay", e: "💰", t: "정산 기능", s: "사람별 금액, 정산 요청, 받은 사람 체크",
+    steps: [
+      ["받는 방법 등록 (처음 한 번)", "⚙️ → <b>받는 방법</b>에서 " + K("+ 계좌") + " " + K("+ 토스") + " " + K("+ 카카오페이") + "를 넣어요. 토스 아이디를 넣으면 금액이 채워진 송금 링크가 붙어요."],
+      ["코트비·캔볼 넣기", "내 코트 일정에 <b>코트비</b>와 <b>캔볼 값</b>, 캔볼 가져오는 사람을 넣으면 사람별 금액이 계산돼요. 예약자나 캔볼이 여러 명이어도 괜찮아요."],
+      ["카톡으로 정산 요청", "일정을 눌러 정산 옆 " + K("💬 정산 요청", "t") + " → 카톡방 고르기. <b>이미 낸 사람은 빠지고</b> 남은 사람 금액만 나가요."],
+      ["받았으면 체크", K("안 받음") + "을 누르면 " + K("✓ 받음", "t") + "으로 바뀌어요. 남의 코트면 " + K("안 보냄") + " → " + K("✓ 보냄", "t") + "으로 내 정산을 체크해요."],
+      ["정산 탭에서 한눈에", "위 " + K("정산") + " 탭에 <b>받을 돈·보낼 돈</b>이 모여 있어요. 끝나지 않은 것만 남고, 숫자 배지로 몇 건 남았는지 보여요."]
+    ] },
+  { k: "gcal", e: "🗓️", t: "구글 캘린더 연동", s: "내 구글 캘린더에 자동으로 넣기",
+    steps: [
+      ["설정에서 연결", "오른쪽 위 ⚙️ → 구글 캘린더 칸의 " + K("연결", "a") + "을 눌러요."],
+      ["구글 계정 고르기", "테니스 일정을 넣을 구글 계정을 골라요."],
+      ["경고가 떠도 괜찮아요", "구글 심사를 아직 안 받은 앱이라 <b>'확인되지 않은 앱'</b> 경고가 떠요. <b>고급</b> → <b>…(안전하지 않음)으로 이동</b>을 눌러요. 처음 한 번만 떠요."],
+      ["권한 두 칸 모두 체크", "체크 칸 두 개를 <b>모두</b> 체크하고 <b>계속</b>. 하나라도 빠지면 연결이 안 돼요."],
+      ["넣을 캘린더 고르기", "앱으로 돌아와 넣을 캘린더를 골라요. <b>고르는 순간부터</b> 일정이 들어가요. 테니스용 캘린더를 따로 만들어 두면 깔끔해요."],
+      ["끝! 이제 자동으로", "앱에서 등록·수정·삭제하면 구글 캘린더에도 반영돼요. 지난 2주와 앞으로의 일정이 들어가요."],
+      ["빨간 버튼이 뜨면", "구글 연결은 1시간마다 끝나요. 그 사이 일정이 바뀌면 위에 " + K("⚠️ 구글 연결 만료", "r") + "가 떠요. 누르면 밀린 것까지 한 번에 들어가요."]
+    ],
+    tip: "<b>알아 두면 좋아요</b><br>· 일정은 앱에서만 고쳐 주세요. 구글에서 고친 건 앱에 안 넘어와요.<br>· 앱이 넣은 일정만 고치고 지워요. 원래 있던 내 일정은 안 건드려요.<br>· 그만 쓰려면 ⚙️ → 연결 끊기. 이미 들어간 일정은 남아요." }
+];
+function guideSeen() { try { return localStorage.getItem("tc-guide") === "1"; } catch (e) { return true; } }
+function guideMark() { try { localStorage.setItem("tc-guide", "1"); } catch (e) {} el("gd-ban").hidden = true; }
+function guideHome() {
+  el("gd-title").textContent = "사용법"; el("gd-back").hidden = true;
+  el("gd-body").innerHTML = '<ul class="gd-list">' + GUIDE.map(g =>
+    '<li><button type="button" data-g="' + g.k + '"><span class="e" aria-hidden="true">' + g.e + '</span><span><b>' + g.t + '</b><small>' + g.s + '</small></span><span class="ch" aria-hidden="true">›</span></button></li>').join("") + '</ul>';
+}
+function guideTopic(k) {
+  const g = GUIDE.find(x => x.k === k); if (!g) return;
+  el("gd-title").textContent = g.e + " " + g.t; el("gd-back").hidden = false;
+  el("gd-body").innerHTML = '<ol class="gd-steps">' + g.steps.map(st => '<li><h3>' + st[0] + '</h3><p>' + st[1] + '</p>' + (st[2] || "") + '</li>').join("") + '</ol>' + (g.tip ? '<div class="gd-tip">' + g.tip + '</div>' : "");
+  el("gd-body").scrollTop = 0;
+}
+function openGuide() {
+  guideMark(); guideHome();
+  const d = el("dlg-guide"); if (!d.open) d.showModal();
+}
+el("btn-guide").addEventListener("click", openGuide);
+el("gd-ban-go").addEventListener("click", openGuide);
+el("gd-ban-x").addEventListener("click", guideMark);
+el("gd-x").addEventListener("click", () => el("dlg-guide").close());
+el("gd-back").addEventListener("click", guideHome);
+el("gd-body").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) guideTopic(b.dataset.g); });
+el("dlg-guide").addEventListener("click", e => { if (e.target === el("dlg-guide")) el("dlg-guide").close(); });
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 getRedirectResult(auth).then(gcalFromRedirect).catch(err => gate("login", "로그인하지 못했어요. " + errText(err)));
 gate("loading");
