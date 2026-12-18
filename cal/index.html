@@ -640,9 +640,10 @@ function sharedMap(d) {
   const un = d.unames && typeof d.unames === "object" ? d.unames : {};
   const mp = (Array.isArray(d.participants) ? d.participants : []).find(p => p && p.uid && p.uid === me);
   const my = str(un[me] || (mp && mp.name) || "");
-  if (!my || my === ME) return { toV: n => n, toS: n => n };
-  const alt = ME + " (다른)";
-  return { toV: n => n === my ? ME : n === ME ? alt : n, toS: n => n === ME ? my : n === alt ? ME : n };
+  if (!my || my === ME) return { toV: n => n, toS: n => n, toD: n => n };
+  // 안에서는 내 칸 = ME, 나와 같은 이름의 다른 사람 = ME + 보이지 않는 표시. 화면에는 저장된 이름 그대로 보인다
+  const alt = ME + "\u2060";
+  return { toV: n => n === my ? ME : n === ME ? alt : n, toS: n => n === ME ? my : n === alt ? ME : n, toD: n => n === ME ? my : n === alt ? ME : n };
 }
 /* Firestore 문서 → 화면용 객체 */
 function normalize(id, d, shared) {
@@ -696,8 +697,11 @@ function normalize(id, d, shared) {
     ev.isOwner = !!USER && ev.owner === USER.uid;
     ev.unames = d.unames && typeof d.unames === "object" ? d.unames : {};
     ev.sent = Array.isArray(d.sent) ? d.sent.map(str) : [];
-    ev.toS = M.toS;
-    ev.myPaid = ev.sent.indexOf(ME) >= 0;
+    ev.toS = M.toS; ev.dn = M.toD;
+    if (!club) ev.host = ev.hosts.filter(n => n !== ME).map(M.toD).join("·");
+    // 내가 보냄을 눌렀거나, 받는 사람이 받음을 눌렀으면 정산 끝
+    ev.mySent = ev.sent.indexOf(ME) >= 0; ev.gotMine = ev.paid.indexOf(ME) >= 0;
+    ev.myPaid = ev.mySent || ev.gotMine;
     if (!ev.mine) {
       const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, club ? ev.entryFee : 0, ev.hosts);
       ev.myDue = club ? ev.entryFee : ev.names.indexOf(ME) >= 0 && s.total ? Math.max(0, s.due(ME)) : 0;
@@ -705,6 +709,8 @@ function normalize(id, d, shared) {
   }
   return ev;
 }
+/* 화면에 보일 이름 (공유 일정에서 이름이 겹칠 때만 다르다) */
+function D(ev, n) { return ev && ev.dn ? ev.dn(n) : n; }
 /* 공유 일정 참석자 이름 (계정 번호로) */
 function memberName(ev, u) {
   const p = ev.participants.find(x => x.uid === u);
@@ -757,14 +763,14 @@ function card(ev) {
     }
     ppl = sortFM(ev.ins).map(p => {
       const n = p.name;
-      if (others.indexOf(n) < 0) return '<span class="pp">' + esc(n) + gTag(p.gender) + '</span>';
+      if (others.indexOf(n) < 0) return '<span class="pp">' + esc(D(ev, n)) + gTag(p.gender) + '</span>';
       const ok = ev.paid.indexOf(n) >= 0;
-      return '<button type="button" class="pp' + (ok ? " paid" : "") + '" data-pay="' + esc(n) + '" aria-pressed="' + ok + '" aria-label="' + esc(n) + ' 정산 ' + (ok ? "받음" : "안 받음") + '">' + esc(n) + gTag(p.gender) + '</button>';
+      return '<button type="button" class="pp' + (ok ? " paid" : "") + '" data-pay="' + esc(n) + '" aria-pressed="' + ok + '" aria-label="' + esc(D(ev, n)) + ' 정산 ' + (ok ? "받음" : "안 받음") + '">' + esc(D(ev, n)) + gTag(p.gender) + '</button>';
     }).join("");
   } else {
     // 남 코트: 내가 정산했는지 버튼 하나
     settle = '<button type="button" class="settle ' + (ev.myPaid ? "ok" : "no") + '" data-mypay>' + (ev.myPaid ? "✓ 정산 완료" : "정산 전") + '</button>';
-    ppl = sortFM(ev.ins).map(p => '<span class="pp">' + esc(p.name) + gTag(p.gender) + '</span>').join("");
+    ppl = sortFM(ev.ins).map(p => '<span class="pp">' + esc(D(ev, p.name)) + gTag(p.gender) + '</span>').join("");
   }
   const cap = ev.capF + ev.capM;
   const left = cap ? Math.max(0, cap - ev.names.length) : 0;
@@ -883,9 +889,9 @@ function payHtml() {
   h += '<section class="group"><div class="pay-sh"><span>받을 돈</span><span>' + getCnt + '건</span></div><div class="list">' +
     (gets.length ? gets.map(g => '<div class="pay-item" data-id="' + esc(g.ev.id) + '">' + head(g.ev) +
       (g.cap !== null ? '<div class="pay-row"><span class="nm" style="color: var(--fg2)">나한테 올 돈 ' + won(g.cap) + ' 남음 · 나머지는 ' + esc(g.ev.host) + '에게</span></div>' : '') +
-      g.rows.map(r => '<div class="pay-row"><span class="nm">' + esc(r.who) + '</span><span class="amt">' +
+      g.rows.map(r => '<div class="pay-row"><span class="nm">' + esc(D(g.ev, r.who)) + '</span><span class="amt">' +
         (r.amt ? (r.amt < 0 ? "돌려줄 돈 " + won(-r.amt) : won(r.amt)) : "금액 미정") + '</span>' +
-        '<button type="button" class="pay-btn" data-pay="' + esc(r.who) + '" aria-label="' + esc(r.who) + ' 받음으로 표시">안 받음</button></div>').join("") + '</div>').join("")
+        '<button type="button" class="pay-btn" data-pay="' + esc(r.who) + '" aria-label="' + esc(D(g.ev, r.who)) + ' 받음으로 표시">안 받음</button></div>').join("") + '</div>').join("")
       : '<div class="empty">받을 돈을 다 받았어요.</div>') + '</div></section>';
   h += '<section class="group"><div class="pay-sh"><span>보낼 돈</span><span>' + gives.length + '건</span></div><div class="list">' +
     (gives.length ? gives.map(g => '<div class="pay-item" data-id="' + esc(g.ev.id) + '">' + head(g.ev) +
@@ -963,7 +969,9 @@ function toggleMyPaid(ev) {
   // 공유 일정: 내가 보냈다는 표시(sent). 받는 사람은 자기 쪽에서 따로 '받음'을 누른다
   if (ev.shared && ev.kind !== "club") {
     const my = ev.toS(ME);
-    store.patch(ev.id, {}, { sent: ev.myPaid ? arrayRemove(my) : arrayUnion(my) }).catch(err => toast("저장하지 못했어요. " + errText(err), true));
+    if (ev.gotMine && !ev.mySent) { toast((ev.host || "예약자") + "님이 받음으로 표시해서 정산이 끝났어요."); return; }
+    if (ev.gotMine) { toast((ev.host || "예약자") + "님이 받음으로 표시해서 정산이 끝났어요. 받음을 풀어야 바꿀 수 있어요."); return; }
+    store.patch(ev.id, {}, { sent: ev.mySent ? arrayRemove(my) : arrayUnion(my) }).catch(err => toast("저장하지 못했어요. " + errText(err), true));
     return;
   }
   store.patch(ev.id, ev.shared ? {} : { myPaid: !ev.myPaid }, ev.shared ? { sent: ev.myPaid ? arrayRemove(ev.toS(ME)) : arrayUnion(ev.toS(ME)) } : undefined)
@@ -1003,7 +1011,7 @@ function renderDetail() {
     (ev.ball ? ballSvg("내가 캔볼 챙김") : '') +
     (ev.shared && ev.members.length > 1 ? '<span class="stag">공유</span>' : '');
 
-  const who = n => n === ME ? "나" : esc(n || "") || '<span style="color: var(--fg3)">미정</span>';
+  const who = n => n === ME ? "나" : esc(D(ev, n || "")) || '<span style="color: var(--fg3)">미정</span>';
   const cap = ev.capF + ev.capM;
   const when = dateShort(ev.date) + " " + (ev.start ? esc(ev.start) + " – " + esc(ev.end || "--:--") : "시간 미정");
   const irow = (k, v) => '<div class="irow"><span>' + k + '</span><b>' + v + '</b></div>';
@@ -1016,7 +1024,7 @@ function renderDetail() {
 
   // 참석자 + 빈자리
   const left = cap ? Math.max(0, cap - ev.names.length) : 0;
-  let ppl = sortFM(ev.ins).map(p => '<span class="pp">' + esc(p.name) + gTag(p.gender) + '</span>').join("");
+  let ppl = sortFM(ev.ins).map(p => '<span class="pp">' + esc(D(ev, p.name)) + gTag(p.gender) + '</span>').join("");
   if (!past && cap) ppl += openSlots(ev);
 
   // 정산: 박스 하나 (맨 위 1인 금액, 계산식, 사람별 금액 + 받음)
@@ -1039,15 +1047,16 @@ function renderDetail() {
       (others.length ? others.map(n => {
         const d = s.due(n);
         const st = ev.shared && ev.sent.indexOf(n) >= 0 && ev.paid.indexOf(n) < 0 ? '<span class="st ok">보냈대요</span>' : '<span class="st"></span>';
-        return '<div class="prow"><span class="nm">' + esc(n) + '</span>' + st + '<span class="amt">' + (s.total ? (d < 0 ? "줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
+        return '<div class="prow"><span class="nm">' + esc(D(ev, n)) + '</span>' + st + '<span class="amt">' + (s.total ? (d < 0 ? "줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
           toggle('data-vpay="' + esc(n) + '"', ev.paid.indexOf(n) >= 0, d < 0 ? "줌" : "받음", d < 0 ? "안 줌" : "안 받음") + '</div>';
       }).join("") : '<div class="calc" style="border: 0">정산할 사람이 없어서 정산 완료로 표시돼요.</div>') +
       '</div>';
   } else {
     // 남 코트·행사: 내가 보낼 돈 한 줄
     const due = club ? ev.entryFee : ev.myDue;
-    const st = !ev.shared || club || !ev.myPaid ? '<span class="st"></span>'
-      : ev.paid.indexOf(ME) >= 0 ? '<span class="st ok">확인됨</span>' : '<span class="st">확인 대기</span>';
+    const st = !ev.shared || club ? '<span class="st"></span>'
+      : ev.gotMine ? '<span class="st ok">' + (ev.mySent ? "확인됨" : "받았대요") + '</span>'
+      : ev.mySent ? '<span class="st">확인 대기</span>' : '<span class="st"></span>';
     settle = '<div class="sbox">' + (club ? '<div class="calc">참가비 (1인) ' + amt(ev.entryFee) + '</div>' : '') +
       '<div class="prow"><span class="nm">' + (ev.host ? who(ev.host) + "에게" : "내 몫") + '</span>' + st + '<span class="amt">' + (due ? won(due) : "") + '</span>' +
       toggle("data-vmypay", ev.myPaid, "보냄", "안 보냄") + '</div></div>';
@@ -1065,7 +1074,6 @@ el("v-share").addEventListener("click", () => { const ev = findEvent(viewId); if
 /* ---------- 카톡 공유: 공유 창(카카오톡 → 방 고르기), 안 되면 복사 ---------- */
 function unpaid(ev) { return payers(ev).filter(n => ev.paid.indexOf(n) < 0); }
 /* 카톡에 나갈 이름: 저장된 이름 그대로 */
-function nick(n) { return n; }
 function hourText(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return h + "시" + (m ? " " + m + "분" : ""); }
 /* "toss.me/abc", "https://toss.me/abc/1000" 처럼 넣어도 아이디만 남긴다 */
 function tossId(v) { return str(v).replace(/^.*toss\.me\//i, "").replace(/[/?#].*$/, "").replace(/^@/, ""); }
@@ -1096,7 +1104,7 @@ function shareText(ev, kind) {
         L.push("· 1인 " + won(a));
         if (tossLink(a)) { L.push("   " + tossLink(a)); linked = true; }
       } else who.forEach(n => {
-        L.push("· " + nick(n) + " " + won(s.due(n)) + (s.due(n) < s.per && ev.balls.indexOf(n) >= 0 ? " (캔볼 제외)" : ""));
+        L.push("· " + D(ev, n) + " " + won(s.due(n)) + (s.due(n) < s.per && ev.balls.indexOf(n) >= 0 ? " (캔볼 제외)" : ""));
         if (tossLink(s.due(n))) { L.push("   " + tossLink(s.due(n))); linked = true; }
       });
     }
@@ -1113,7 +1121,7 @@ function shareText(ev, kind) {
   const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
   const cap = ev.capF + ev.capM;
   const where = (ev.place || "장소 미정") + (ev.court ? " " + ev.court + (/^\d+$/.test(ev.court) ? "번" : "") : "");
-  const names = sortFM(ev.ins).map(p => nick(p.name));
+  const names = sortFM(ev.ins).map(p => D(ev, p.name));
   L.push(head, "");
   (curSet().evMsg || DEF_EV_MSG).split("\n").forEach(t => L.push(t));
   L.push("", "📍 장소", "· " + where);
@@ -1154,7 +1162,7 @@ function bracketLink(ev) {
   add("date", ev.date); add("start", ev.start); add("end", ev.end);
   add("loc", ev.place + (ev.court ? " " + ev.court : ""));
   if (nums.length) { add("courts", String(nums.length)); add("cn", nums.join(",")); }
-  add("p", sortFM(ev.ins).map(p => p.name.replace(/[~|]/g, " ") + "~" + p.gender).join("|"));
+  add("p", sortFM(ev.ins).map(p => D(ev, p.name).replace(/[~|]/g, " ") + "~" + p.gender).join("|"));
   return BRACKET_URL + "?" + q.map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
 }
 /* 아이폰 홈 화면 앱(PWA)에서는 다른 주소가 앱 안 창으로 열려 대진 앱 로그인이 안 이어진다.
@@ -1194,7 +1202,7 @@ function renderPeople() {
   const canRm = p => !F.shared || !p.uid || F.isOwner || (USER && p.uid === USER.uid);
   const x = p => canRm(p) ? '<button type="button" class="rm" data-rm="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 빼기">✕</button>' : '';
   const open = F.capF + F.capM ? Math.max(0, F.capF + F.capM - ins.length) : 0;
-  el("f-people").innerHTML = ins.map(p => '<span class="person">' + esc(p.name) + g(p) + x(p) + '</span>').join("") +
+  el("f-people").innerHTML = ins.map(p => '<span class="person">' + esc(D(F, p.name)) + g(p) + x(p) + '</span>').join("") +
     '<span class="person open">빈자리</span>'.repeat(open);
 }
 /* 예약자·캔볼 가져오는 사람: 나 + 참석자 중에서 여러 명 (누를 때마다 켜고 끔) */
@@ -1202,7 +1210,7 @@ function pickChips(boxId, key, values, extra) {
   const names = [ME].concat(F.people.map(p => p.name).filter(n => n !== ME));
   el(boxId).innerHTML = names.map(n =>
     '<button type="button" class="opt" data-' + key + '="' + esc(n) + '" aria-pressed="' + (values.indexOf(n) >= 0) + '">' +
-    (n === ME ? "나" : esc(n)) + '</button>').join("") + (extra || "");
+    (n === ME ? "나" : esc(D(F, n))) + '</button>').join("") + (extra || "");
 }
 function renderRoles() {
   pickChips("f-host", "host", F.hosts, '<button type="button" class="opt plus" data-other aria-pressed="' + F.other + '" aria-label="다른 사람 (양도해준 사람)" title="다른 사람">+</button>');
@@ -1260,7 +1268,7 @@ function renderSettle() {
     const others = ins.filter(n => n !== ME && hosts.indexOf(n) < 0);
     el("f-payrows").innerHTML = others.map(n => {
       const ok = F.paid.indexOf(n) >= 0, d = s.due(n);
-      return '<div class="payrow"><span class="nm">' + esc(n) + '</span><span class="amt">' + (s.total ? (d < 0 ? "돌려줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
+      return '<div class="payrow"><span class="nm">' + esc(D(F, n)) + '</span><span class="amt">' + (s.total ? (d < 0 ? "돌려줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
         '<button type="button" data-paid="' + esc(n) + '" aria-pressed="' + ok + '">' + (ok ? "받음" : "안 받음") + '</button></div>';
     }).join("");
     el("f-payrows").hidden = !others.length;
@@ -1351,7 +1359,8 @@ function openForm(dateKey, ev) {
     kind: ev ? ev.kind : "court",
     clubTag: ev ? ev.clubTag : "",
     shared: !!(ev && ev.shared), isOwner: !!(ev && ev.isOwner),
-    sent: ev && ev.shared ? ev.sent.slice() : []
+    sent: ev && ev.shared ? ev.sent.slice() : [],
+    dn: ev && ev.dn ? ev.dn : null
   };
   F.g = nextGender();
   renderForm();
@@ -2384,11 +2393,11 @@ function gBody(ev) {
   } else {
     start = { date: ev.date }; end = { date: dayAfter(ev.date) };
   }
-  const names = sortFM(ev.ins).map(p => p.name), cap = ev.capF + ev.capM;
+  const names = sortFM(ev.ins).map(p => D(ev, p.name)), cap = ev.capF + ev.capM;
   const d = [];
   if (names.length) d.push("👥 참석 (" + (cap ? names.length + "/" + cap : names.length + "명") + ") " + names.join(", "));
   if (club && ev.host) d.push("주최: " + ev.host);
-  if (!club && ev.hosts.length) d.push("예약자: " + ev.hosts.join(", "));
+  if (!club && ev.hosts.length) d.push("예약자: " + ev.hosts.map(n => D(ev, n)).join(", "));
   if (ev.memo) d.push("", ev.memo);
   d.push("", "테니스 캘린더에서 자동으로 넣은 일정이에요. 고치려면 앱에서 고쳐 주세요.", location.origin + location.pathname);
   return {
