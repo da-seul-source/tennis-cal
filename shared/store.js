@@ -5,7 +5,7 @@
    - 공유 일정(courts/{id}): 참석자(members) 모두가 같이 보고 고치는 일정. 나만 보는 메모는 users/{uid}/notes/{id}
    나중에 서버(API)를 붙이면 이 파일 안쪽만 바꾸면 된다 */
 import { collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, getDocs, getDoc, query, where, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js";
-import { db } from "./firebase.js?v=e18295d0";
+import { db } from "./firebase.js?v=f14d2bf3";
 
 /* ── 이 기기 저장 ── */
 const LKEY = "tc-local", OKKEY = "tc-local-ok";
@@ -107,6 +107,8 @@ export function shareStart(id, data, memo, code, invite) {
   b.set(doc(db, "invites", code), Object.assign({}, invite, { cid: id, by: ME_UID }));
   return b.commit();
 }
+/* 공유 일정의 내 메모 (나만 보임) */
+export function setNote(id, memo) { return setDoc(noteRef(id), { memo: memo }, { merge: true }); }
 export function makeInvite(code, cid, invite) { return setDoc(doc(db, "invites", code), Object.assign({}, invite, { cid: cid, by: ME_UID })); }
 /* 링크 미리보기: 로그인 안 해도 코드만 알면 읽힌다 */
 export async function getInvite(code) {

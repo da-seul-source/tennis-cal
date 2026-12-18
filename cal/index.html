@@ -19,8 +19,8 @@
 <!-- 폰트는 화면 그리기를 막지 않게 뒤에서 받는다 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"></noscript>
-<link rel="stylesheet" href="../shared/tokens.css?v=e18295d0">
-<link rel="stylesheet" href="../shared/ui.css?v=e18295d0">
+<link rel="stylesheet" href="../shared/tokens.css?v=f14d2bf3">
+<link rel="stylesheet" href="../shared/ui.css?v=f14d2bf3">
 <style>
   /* 캘린더에만 쓰는 모양. 공통은 /shared/tokens.css, /shared/ui.css */
 
@@ -245,6 +245,7 @@
   .land[hidden] { display: none; }
   .land .c { width: min(380px, 100%); display: grid; gap: 14px; }
   .land .from { margin: 0; font-size: 13px; color: var(--fg2); text-align: center; }
+  .land .from.lab { text-align: left; margin: 4px 2px -6px; font-weight: 600; }
   .land .from.s { font-size: 11px; color: var(--fg3); }
   .land h1 { margin: 0; font-size: 20px; text-align: center; }
   .land .dots { display: flex; justify-content: center; gap: 6px; }
@@ -555,10 +556,10 @@ import {
   reauthenticateWithPopup, reauthenticateWithRedirect, deleteUser,
   onAuthStateChanged, signOut, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-auth.js";
-import { auth } from "../shared/firebase.js?v=e18295d0";
-import { esc, el, toast, errText, mountLocalNotes } from "../shared/ui.js?v=e18295d0";
-import * as store from "../shared/store.js?v=e18295d0";
-import { googleProvider, signInGoogle } from "../shared/auth.js?v=e18295d0";
+import { auth } from "../shared/firebase.js?v=f14d2bf3";
+import { esc, el, toast, errText, mountLocalNotes } from "../shared/ui.js?v=f14d2bf3";
+import * as store from "../shared/store.js?v=f14d2bf3";
+import { googleProvider, signInGoogle } from "../shared/auth.js?v=f14d2bf3";
 
 
 /* 캘린더 주인 = 로그인한 사람. 설정에서 고른 이름·성별이 들어간다.
@@ -1825,7 +1826,8 @@ async function joinGo(btn) {
     const c = await store.getCourt(inv.cid);
     if (!c) throw new Error("일정을 열지 못했어요.");
     c.participants = Array.isArray(c.participants) ? c.participants : [];
-    if (c.participants.some(p => p && p.uid === USER.uid)) return joinDone(inv, "참여했어요. 내 캘린더에 들어갔어요.");
+    const had = c.participants.find(p => p && p.uid === USER.uid);
+    if (had) return afterJoin(c, had.name);
     const slot = c.participants.find(p => p && !p.uid && str(p.name) === ME);
     if (slot) return landSame(c, slot);
     await addMe(c, null);
@@ -1842,7 +1844,53 @@ async function addMe(c, slot) {
     ps.push({ id: uid(), name: myName, gender: ME_GENDER, at: Date.now(), uid: USER.uid });
   }
   await store.updateCourt(JOIN.inv.cid, { participants: ps, ["unames." + USER.uid]: myName });
-  joinDone(JOIN.inv, "참여했어요. 내 캘린더에 들어갔어요.");
+  await afterJoin(Object.assign({}, c, { participants: ps }), myName);
+}
+/* 참여한 뒤: 같은 시간에 내가 따로 등록한 일정이 있으면 합칠지 묻는다 */
+const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
+function overlaps(a, b) {
+  if (!a.date || a.date !== b.date) return false;
+  const s1 = toMin(a.start), s2 = toMin(b.start);
+  if (s1 !== null && s2 !== null) {
+    const e1 = toMin(a.end), e2 = toMin(b.end);
+    return s1 < (e2 !== null && e2 > s2 ? e2 : s2 + 60) && s2 < (e1 !== null && e1 > s1 ? e1 : s1 + 60);
+  }
+  const pl = x => str(x.place).replace(/\s+/g, "");
+  return !!pl(a) && pl(a) === pl(b);
+}
+async function afterJoin(c, myName) {
+  const inv = JOIN.inv, done = () => joinDone(inv, "참여했어요. 내 캘린더에 들어갔어요.");
+  let old = null;
+  try { old = (await store.readAll()).find(x => x.id !== inv.cid && overlaps(x.data || {}, c)); } catch (e) {}
+  if (!old) return done();
+  JOIN.merge = { old: old, court: c, myName: myName };
+  const o = normalize(old.id, old.data, false);
+  const row = (k, v) => v ? '<div class="irow"><span>' + k + '</span><b>' + v + '</b></div>' : '';
+  const lab = t => '<p class="from lab">' + t + '</p>';
+  const when = x => dateShort(x.date) + (x.start ? " " + esc(x.start) + " – " + esc(x.end || "--:--") : "");
+  const where = x => esc((x.place || "장소 미정") + (x.court ? " " + x.court : ""));
+  const due = o.kind === "club" ? o.entryFee : o.myDue;
+  const pay = !o.mine && (due || o.myPaid) ? [due ? won(due) : "", o.myPaid ? "✓ 보냄" : ""].filter(Boolean).join(" · ") : "";
+  const names = (c.participants || []).map(p => p && p.name).filter(Boolean);
+  const move = [o.memo ? "메모" : "", !o.mine && o.myPaid ? "✓ 보냄" : ""].filter(Boolean);
+  land('<h1>이미 같은 시간에<br>등록한 일정이 있어요</h1><p class="from">합치면 참여한 일정 하나만 남아요.</p>' +
+    lab("내가 등록한 일정") + '<div class="ibox">' + row("일시", when(o)) + row("장소", where(o)) + row("메모", esc(o.memo || "")) + row("정산", pay) + '</div>' +
+    lab("참여한 일정") + '<div class="ibox">' + row("일시", when(c)) + row("장소", where(c)) + row("참석", esc(names.join(", "))) + '</div>' +
+    '<ul class="rules">' + (move.length ? '<li><i>📝</i>' + move.join("와 ") + (/보냄$/.test(move[move.length - 1]) ? "은" : "는") + ' 참여한 일정으로 옮겨요</li>' : '') + '<li><i>🗑️</i>내가 등록한 일정은 지워져요 (구글 캘린더에서도)</li></ul>' +
+    '<p class="err" id="j-err" hidden></p><button type="button" class="act" id="j-merge">합치기</button><button type="button" class="act sub" id="j-keep">둘 다 둘게요</button>');
+}
+async function mergeGo(btn) {
+  const m = JOIN.merge, cid = JOIN.inv.cid, d = m.old.data || {};
+  btn.disabled = true; btn.textContent = "합치는 중…";
+  try {
+    if (str(d.memo)) await store.setNote(cid, str(d.memo));
+    if (!d.mine && d.myPaid && m.myName) await store.updateCourt(cid, { sent: arrayUnion(m.myName) });
+    await store.remove(m.old.id);
+    joinDone(JOIN.inv, "합쳤어요. 참여한 일정 하나만 남았어요.");
+  } catch (e) {
+    btn.disabled = false; btn.textContent = "합치기";
+    jErr("합치지 못했어요. " + errText(e));
+  }
 }
 function joinEnd() {
   JOIN = null;
@@ -1880,6 +1928,8 @@ el("land").addEventListener("click", async e => {
     return;
   }
   if (t.closest("#j-yes")) return joinGo(t.closest("#j-yes"));
+  if (t.closest("#j-merge")) return mergeGo(t.closest("#j-merge"));
+  if (t.closest("#j-keep")) return joinDone(JOIN.inv, "참여했어요. 내 캘린더에 들어갔어요.");
   if (t.closest("#j-me") || t.closest("#j-notme")) {
     const b = t.closest("button"); b.disabled = true;
     try { await addMe(JOIN.court, t.closest("#j-me") ? JOIN.slot : null); }
