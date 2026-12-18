@@ -595,6 +595,7 @@ function onEvents(docs, meta) {
   if (meta.fromServer) eventsFromServer = true;
   if (meta.fromServer) sharedNotices();
   render();
+  if (meta.fromServer) newsShow();
   if (viewId) renderDetail();
   if (OPEN_NEXT && findEvent(OPEN_NEXT) && !document.querySelector("dialog[open]")) { const ev = findEvent(OPEN_NEXT); OPEN_NEXT = null; openView(ev); }
   if (!meta.local) gcalSoon();
@@ -2303,16 +2304,15 @@ function enterApp() {
   newsShow();
 }
 /* 새 기능 안내: 원래 쓰던 사람(사용법을 봤거나 일정이 있는 사람)에게 기기마다 한 번. 링크로 온 사람은 안 띄운다 */
-const NEWS_KEY = "tc-news-1218";
+const NEWS_KEY = "tc-news-share-1";
 function newsSeen() { try { return localStorage.getItem(NEWS_KEY) === "1"; } catch (e) { return true; } }
 function newsMark() { try { localStorage.setItem(NEWS_KEY, "1"); } catch (e) {} }
-function newsShow() {
-  if (newsSeen()) return;
-  setTimeout(() => {
-    if (newsSeen() || JOIN || document.querySelector("dialog[open]") || !el("land").hidden) return;
-    if (!guideSeen() && !events.length) return;   // 아무것도 없는 처음 온 사람
-    newsMark(); el("dlg-news").showModal(); document.activeElement && document.activeElement.blur();
-  }, 1500);
+function newsShow() {   // 일정을 다 불러오자마자 (로그인했으면 서버에서 한 번 받은 뒤) 바로 띄운다
+  if (newsSeen() || JOIN || !document.body.classList.contains("ready")) return;
+  if (!isGuest() && !eventsFromServer) return;   // 서버에서 받으면 onEvents 가 다시 부른다
+  if (document.querySelector("dialog[open]") || !el("land").hidden) return;
+  if (!guideSeen() && !events.length) return;   // 아무것도 없는 처음 온 사람
+  newsMark(); el("dlg-news").showModal(); document.activeElement && document.activeElement.blur();
 }
 el("nw-x").addEventListener("click", () => el("dlg-news").close());
 el("nw-ok").addEventListener("click", () => el("dlg-news").close());
