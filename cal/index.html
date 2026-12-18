@@ -2302,17 +2302,17 @@ function enterApp() {
   if (!maybeMove()) runAfter();
   newsShow();
 }
-/* 새 기능 안내: 원래 쓰던 사람에게 기기마다 한 번. 처음 온 사람(사용법 안내가 뜨는 사람)·링크로 온 사람은 안 띄운다 */
-const NEWS_KEY = "tc-news-share";
+/* 새 기능 안내: 원래 쓰던 사람(사용법을 봤거나 일정이 있는 사람)에게 기기마다 한 번. 링크로 온 사람은 안 띄운다 */
+const NEWS_KEY = "tc-news-1218";
 function newsSeen() { try { return localStorage.getItem(NEWS_KEY) === "1"; } catch (e) { return true; } }
 function newsMark() { try { localStorage.setItem(NEWS_KEY, "1"); } catch (e) {} }
 function newsShow() {
   if (newsSeen()) return;
-  if (!guideSeen()) return newsMark();
   setTimeout(() => {
     if (newsSeen() || JOIN || document.querySelector("dialog[open]") || !el("land").hidden) return;
+    if (!guideSeen() && !events.length) return;   // 아무것도 없는 처음 온 사람
     newsMark(); el("dlg-news").showModal(); document.activeElement && document.activeElement.blur();
-  }, 600);
+  }, 1500);
 }
 el("nw-x").addEventListener("click", () => el("dlg-news").close());
 el("nw-ok").addEventListener("click", () => el("dlg-news").close());
