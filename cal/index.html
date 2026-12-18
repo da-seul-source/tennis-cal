@@ -188,6 +188,12 @@
   .pay-ih .when { margin-left: auto; font-size: 11px; color: var(--fg3); }
   .pay-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
   .pay-row .nm { margin-right: auto; }
+  /* 받을 돈 줄: 이름 · 상태(보냈대요) · 금액 · 버튼 고정 칸 (일정 보기와 같은 정렬) */
+  .pay-row.g4 { display: grid; grid-template-columns: auto 1fr auto 64px; }
+  .pay-row.g4 .nm { margin-right: 0; }
+  .pay-row .st { font-size: 10px; color: var(--fg3); white-space: nowrap; }
+  .pay-row .st.ok { color: var(--accent-text); font-weight: 500; }
+  .pay-row.g4 .pay-btn { width: 64px; padding: 0; }
   .pay-row .amt { font-size: 11px; color: var(--fg2); font-variant-numeric: tabular-nums; }
   .pay-btn { border: 0; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 400; background: var(--soft); color: var(--fg2); white-space: nowrap; }
   .short { font-size: 11px; font-weight: 500; line-height: 16px; padding: 1px 6px; border-radius: 999px; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; white-space: nowrap; }
@@ -891,7 +897,8 @@ function payHtml() {
   h += '<section class="group"><div class="pay-sh"><span>받을 돈</span><span>' + getCnt + '건</span></div><div class="list">' +
     (gets.length ? gets.map(g => '<div class="pay-item" data-id="' + esc(g.ev.id) + '">' + head(g.ev) +
       (g.cap !== null ? '<div class="pay-row"><span class="nm" style="color: var(--fg2)">나한테 올 돈 ' + won(g.cap) + ' 남음 · 나머지는 ' + esc(g.ev.host) + '에게</span></div>' : '') +
-      g.rows.map(r => '<div class="pay-row"><span class="nm">' + esc(D(g.ev, r.who)) + '</span><span class="amt">' +
+      g.rows.map(r => '<div class="pay-row g4"><span class="nm">' + esc(D(g.ev, r.who)) + '</span>' +
+        '<span class="st' + (g.ev.shared && g.ev.sent.indexOf(r.who) >= 0 ? ' ok">보냈대요' : '">') + '</span><span class="amt">' +
         (r.amt ? (r.amt < 0 ? "돌려줄 돈 " + won(-r.amt) : won(r.amt)) : "금액 미정") + '</span>' +
         '<button type="button" class="pay-btn" data-pay="' + esc(r.who) + '" aria-label="' + esc(D(g.ev, r.who)) + ' 받음으로 표시">안 받음</button></div>').join("") + '</div>').join("")
       : '<div class="empty">받을 돈을 다 받았어요.</div>') + '</div></section>';
