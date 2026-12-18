@@ -1657,13 +1657,17 @@ function gate(state, msg) {   // state: "loading" | "login"
 }
 el("g-login").addEventListener("click", async () => {
   gate("login", "");
+  // 이 기기에서 구글 캘린더 연동을 쓰던 사람이면 로그인하면서 캘린더 권한도 같이 받는다
+  const want = gWant(), prov = want ? gLoginProvider() : provider;
   try {
-    await signInWithPopup(auth, provider);
+    const res = await signInWithPopup(auth, prov);
+    if (want) gTakeLogin(res);
   } catch (err) {
     const code = err && err.code || "";
     // 팝업이 막히는 환경(아이폰 홈 화면 앱 등)에서는 페이지를 넘겨서 로그인한다
     if (/popup-blocked|operation-not-supported|cancelled-popup-request|web-storage-unsupported/.test(code)) {
-      try { await signInWithRedirect(auth, provider); return; } catch (e2) { err = e2; }
+      if (want) { try { sessionStorage.setItem("tc-gafter", "login"); } catch (e) {} }
+      try { await signInWithRedirect(auth, prov); return; } catch (e2) { err = e2; }
     }
     if (!/popup-closed-by-user/.test(code)) gate("login", "로그인하지 못했어요. " + errText(err));
   }
@@ -1719,11 +1723,25 @@ try { GTOK = JSON.parse(sessionStorage.getItem("tc-gtok") || "null"); } catch (e
 function gcalCfg() { return (PROFILE && PROFILE.gcal) || null; }
 function gcalOn() { const g = gcalCfg(); return !!(g && g.on && g.calId); }
 function gTokenNow() { return GTOK && GTOK.u === (USER && USER.uid) && GTOK.exp > Date.now() + 60000 ? GTOK.t : null; }
-function gKeep(t) {
-  GTOK = t ? { t: t, exp: Date.now() + 55 * 60000, u: USER && USER.uid } : null;
+function gKeep(t, uid) {
+  GTOK = t ? { t: t, exp: Date.now() + 55 * 60000, u: uid || (USER && USER.uid) } : null;
   try { t ? sessionStorage.setItem("tc-gtok", JSON.stringify(GTOK)) : sessionStorage.removeItem("tc-gtok"); } catch (e) {}
 }
 function gcalForget() { gKeep(null); gcalUI(); }
+/* 이 기기에서 연동을 켜 둔 적이 있으면 기억해 두고(tc-gwant), 다음 로그인 때 캘린더 권한을 같이 받는다.
+   연동을 안 쓰는 사람은 평소 로그인 화면만 보고 '확인되지 않은 앱' 경고도 안 본다 */
+function gWant() { try { return localStorage.getItem("tc-gwant") === "1"; } catch (e) { return false; } }
+function gWantSet(on) { try { on ? localStorage.setItem("tc-gwant", "1") : localStorage.removeItem("tc-gwant"); } catch (e) {} }
+function gLoginProvider() {
+  const p = new GoogleAuthProvider();
+  GCAL_SCOPES.forEach(x => p.addScope(x));
+  p.setCustomParameters({ prompt: "select_account" });
+  return p;
+}
+function gTakeLogin(res) {
+  const c = res && GoogleAuthProvider.credentialFromResult(res);
+  if (c && c.accessToken && res.user) gKeep(c.accessToken, res.user.uid);
+}
 function gProvider() {
   const p = new GoogleAuthProvider();
   GCAL_SCOPES.forEach(x => p.addScope(x));
@@ -1755,7 +1773,8 @@ async function gcalFromRedirect(res) {
   if (!res || !after) return;
   const c = GoogleAuthProvider.credentialFromResult(res);
   if (!c || !c.accessToken) return;
-  gKeep(c.accessToken);
+  gKeep(c.accessToken, res.user && res.user.uid);
+  if (after === "login") return;   // 로그인하면서 받은 것: 프로필을 불러오면 알아서 반영된다
   // 프로필을 다 불러온 뒤에 이어서 한다
   const go = () => (PROFILE ? (after === "connect" ? gcalConnectRest() : gcalSync()) : setTimeout(go, 300));
   go();
@@ -1923,6 +1942,7 @@ async function gcalConnectRest() {
 }
 function gcalUI() {
   const on = gcalOn(), tok = !!gTokenNow();
+  if (PROFILE) gWantSet(on);
   const n = on && eventsFromServer ? (() => { const p = gPlan(); return p.ups.length + p.dels.length; })() : 0;
   const chip = el("gc-chip");
   chip.hidden = !(on && !tok && n > 0 && !gBusy);
