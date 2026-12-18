@@ -1594,27 +1594,27 @@ function sendLink(ev) {
   const url = location.origin + location.pathname + "?j=" + code;
   shareOut(inviteText(ev, url, inv.exp));
 }
-/* 초대 링크 카톡 문구: 리마인드와 같은 모양(장소·시간·참석·모집) + 맨 아래 링크 누르기 */
+/* 초대 링크 카톡 문구: 짧게 한 줄씩 (장소·시간·참석·모집) + 링크 */
 function inviteText(ev, url, exp) {
-  const day = dateShort(ev.date), cap = ev.capF + ev.capM;
+  const cap = ev.capF + ev.capM;
   const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
   const where = (ev.place || "장소 미정") + (ev.court ? " " + ev.court + (/^\d+$/.test(ev.court) ? "번" : "") : "");
   const names = sortFM(ev.ins).map(p => D(ev, p.name));
-  const L = ["🎾 " + day + " " + (ev.place ? ev.place + " " : "") + "테니스에 초대해요!", "", "📍 장소", "· " + where];
-  if (time) L.push("", "🕗 시간", "· " + day + " " + time);
-  if (names.length) L.push("", "👥 참석 (" + (cap ? names.length + "/" + cap : names.length + "명") + ")", "· " + names.join(", "));
+  const L = ["🎾 " + dateShort(ev.date) + " " + (ev.place ? ev.place + " " : "") + "테니스 같이 쳐요!", "", "📍 " + where];
+  if (time) L.push("🕗 " + time);
+  if (names.length) L.push("👥 " + names.join(", ") + (cap ? " (" + names.length + "/" + cap + ")" : ""));
   if (cap && names.length < cap) {
     const g = gaps(ev), want = [];
     if (g.nF) want.push("여 " + g.nF + "명"); if (g.nM) want.push("남 " + g.nM + "명"); if (g.rest) want.push((want.length ? "성별 무관 " : "") + g.rest + "명");
-    if (want.length) L.push("", "🙋 모집", "· " + want.join(", ") + " 더 구해요!");
+    if (want.length) L.push("🙋 " + want.join(", ") + " 더 구해요");
   }
-  L.push("", "👇 아래 링크 눌러서 참여해 주세요!", "(링크는 " + LINK_HOURS + "시간만 유효해요! " + expText(exp) + " 만료)", url);
+  L.push("", "👇 눌러서 참여하기", url, "⏰ " + expText(exp) + "까지 열려 있어요");
   return L.join("\n");
 }
-/* 만료 시각 (한국 시간): 15:42 / 날이 바뀌면 내일 01:10 */
+/* 만료 시각 (한국 시간): 오늘 15:42 / 날이 바뀌면 내일 01:10 */
 function expText(t) {
   const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false });
-  const day = KST.format(new Date(t)) !== todayKey() ? "내일 " : "";
+  const day = KST.format(new Date(t)) !== todayKey() ? "내일 " : "오늘 ";
   return day + f.format(new Date(t));
 }
 let LINK_EV = null;
