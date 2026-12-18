@@ -25,22 +25,15 @@ export function mountLocalNotes(onLogin) {
   document.addEventListener("click", e => { if (e.target.closest("[data-login]")) onLogin(e); });
 }
 
-/* 휴대폰 주소창·키보드 때문에 100vh 가 실제 화면보다 길다. 실제로 보이는 높이(--app-h)와 위치(--app-top)를 잰다.
-   키보드가 올라오면 시트를 보이는 영역 안에 다시 맞추고, 누른 입력칸이 가운데 오게 스크롤한다 */
+/* 휴대폰 주소창 때문에 100vh 가 실제 화면보다 길다. 실제로 보이는 높이(--app-h)를 잰다.
+   키보드가 올라온 동안(보이는 높이가 150px 넘게 줄면)은 값을 바꾸지 않는다 → 모달 크기는 그대로, 키보드가 위에 덮인다 */
 (function trackViewport() {
   const vv = window.visualViewport, root = document.documentElement;
   function set() {
+    if (vv && window.innerHeight - vv.height > 150) return;
     root.style.setProperty("--app-h", Math.round(vv ? vv.height : window.innerHeight) + "px");
-    root.style.setProperty("--app-top", Math.round(vv ? vv.offsetTop : 0) + "px");
-    // 키보드가 올라와 보이는 높이가 확 줄었으면 시트를 화면 가득 펼친다(.kb)
-    root.classList.toggle("kb", !!vv && window.innerHeight - vv.height > 150);
   }
   set();
   window.addEventListener("resize", set);
-  if (vv) { vv.addEventListener("resize", set); vv.addEventListener("scroll", set); }
-  document.addEventListener("focusin", e => {
-    const t = e.target;
-    if (!t.matches || !t.matches("input, textarea, select") || !t.closest(".sh-body")) return;
-    setTimeout(() => { set(); t.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300);
-  });
+  if (vv) vv.addEventListener("resize", set);
 })();
