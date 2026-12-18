@@ -240,7 +240,7 @@
   .own-pick .opt { justify-self: start; }
   .btn.wide { width: 100%; height: 46px; border-radius: var(--r-card); font-size: 14px; }
   .btn.del-all { background: var(--soft); color: #C5221F; }
-  /* 참여 링크로 들어온 화면 (미리보기 → 로그인 → 처음 설정 → 참여 확인) */
+  /* 초대 링크로 들어온 화면 (미리보기 → 로그인 → 처음 설정 → 참여 확인) */
   .land { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px)); }
   .land[hidden] { display: none; }
   .land .c { width: min(380px, 100%); display: grid; gap: 14px; }
@@ -460,10 +460,10 @@
 </dialog>
 
 
-<!-- 참여 링크 보내기: 아직 아무도 안 들어온 일정이면 먼저 설명 -->
+<!-- 초대 링크 보내기: 아직 아무도 안 들어온 일정이면 먼저 설명 -->
 <dialog id="dlg-link" aria-labelledby="ln-title">
   <div class="sheet">
-    <div class="sh-head"><h2 id="ln-title">참여 링크 보내기</h2><button type="button" class="x" id="ln-x" aria-label="닫기">✕</button></div>
+    <div class="sh-head"><h2 id="ln-title">초대 링크 보내기</h2><button type="button" class="x" id="ln-x" aria-label="닫기">✕</button></div>
     <div class="sh-body">
       <p class="lg-p" style="margin: 0">링크로 누가 들어오면 <b>공유 일정</b>이 돼요.</p>
       <ul class="rules">
@@ -499,7 +499,7 @@
   </div>
 </dialog>
 
-<!-- 참여 링크로 들어온 화면 -->
+<!-- 초대 링크로 들어온 화면 -->
 <div class="land" id="land" hidden>
   <div class="c" id="land-c"></div>
 </div>
@@ -1075,7 +1075,7 @@ function renderDetail() {
   el("v-body").innerHTML =
     kv +
     '<div class="v-sec v-ppl"><div class="v-lh"><span class="lbl">참석자</span>' +
-      (past ? '' : '<button type="button" class="lnk lk" data-link><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>참여 링크 보내기</button>') + '</div>' +
+      (past ? '' : '<button type="button" class="lnk lk" data-link><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>초대 링크 보내기</button>') + '</div>' +
       '<div class="sbox pbx"><div class="calc"><span>' + headCount + '</span><small>' + headRight + '</small></div>' +
       (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div></div>' +
     '<div class="v-sec"><div class="v-lh"><span class="lbl">정산</span>' +
@@ -1550,7 +1550,7 @@ el("form").addEventListener("submit", e => {
 
 
 /* ════════════ 공유 일정 ════════════
-   일정마다 '참여 링크 보내기' → 링크로 누가 들어오면 같이 보고 고치는 공유 일정이 된다.
+   일정마다 '초대 링크 보내기' → 링크로 누가 들어오면 같이 보고 고치는 공유 일정이 된다.
    데이터: courts/{id} (owner 주최자, members 참석자 계정, unames 계정별 저장된 이름, sent 보냈다는 표시)
    링크: invites/{코드} (3시간, 여러 명이 써도 됨, 미리보기용 요약을 같이 담는다) */
 let OPEN_NEXT = null;          // 이 일정이 목록에 들어오면 바로 열기
@@ -1585,7 +1585,7 @@ function courtData(ev) {
     unames: { [me]: ME }, createdAt: ev.createdAt || Date.now()
   };
 }
-/* 참여 링크 만들고 카톡 등으로 보내기. 공유 창은 누른 순간에 열어야 해서 저장은 기다리지 않는다 */
+/* 초대 링크 만들고 카톡 등으로 보내기. 공유 창은 누른 순간에 열어야 해서 저장은 기다리지 않는다 */
 function sendLink(ev) {
   const code = randCode();
   const inv = { exp: Date.now() + LINK_HOURS * 3600e3, from: ME, p: previewOf(ev) };
@@ -1757,7 +1757,7 @@ async function joinShow() {
     let c = null; try { c = await store.getCourt(inv.cid); } catch (e) {}
     if (c && Array.isArray(c.members) && c.members.indexOf(USER.uid) >= 0) return joinDone(inv, "이미 참여한 일정이에요.");
   }
-  if (inv.exp < Date.now()) return landMsg("링크가 만료됐어요", "참여 링크는 " + LINK_HOURS + "시간 동안만 열려요. 보낸 사람에게 새 링크를 받아 주세요.");
+  if (inv.exp < Date.now()) return landMsg("링크가 만료됐어요", "초대 링크는 " + LINK_HOURS + "시간 동안만 열려요. 보낸 사람에게 새 링크를 받아 주세요.");
   if (!USER) {
     return land('<p class="from">' + esc(inv.from || "친구") + '님의 일정</p><h1>' + invTitle(inv) + '</h1>' + invSummary(inv) +
       '<button type="button" class="gbtn" id="j-login">' + GSVG + 'Google로 로그인하고 계속</button>' +
