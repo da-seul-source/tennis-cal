@@ -4,7 +4,7 @@
 
 ## 지금 할 일 (주소 이전 마무리)
 - [x] 다들 새 주소 안내 — tenniszip.com/cal, 다시 로그인, 홈 화면 다시 추가, 구글 캘린더 다시 연결 (안내 이미지)
-- [x] ~~예전 `tennis-cal` 주소 살리기(선택)~~ 새 주소 안내로 대신함 — — 빈 저장소 `tennis-cal` 만들면 새 주소로 넘겨주는 페이지 넣기
+- [x] ~~예전 `tennis-cal` 주소 살리기~~ — 새 주소 안내로 대신함
 - [ ] 매뉴얼 이미지 속 예전 주소 확인·교체
 - [ ] 예전 Firebase 프로젝트 삭제 — `tennis-calendar-38db5`(다슬), `ssh-tennis-calendar`(서나), 빈 `kj-tennis-calendar`
 
