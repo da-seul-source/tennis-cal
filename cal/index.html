@@ -144,11 +144,14 @@
   .sbox .sum small { font-size: 12px; color: var(--fg2); }
   .sbox .calc { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--fg2); padding: 8px 0; border-bottom: 1px dashed #D9DCE1; }
   .sbox .calc small { flex: none; font-size: 12px; }
-  .sbox .prow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  /* 정산 줄: 이름 | 상태(이름 바로 옆, 공유 일정에서 '보냈대요'·'확인 대기'·'확인됨') | 금액 | 버튼(폭 고정) → 금액·버튼이 줄마다 같은 자리 */
+  .sbox .prow { display: grid; grid-template-columns: auto 1fr auto 64px; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .sbox .prow .st { font-size: 10px; color: var(--fg3); white-space: nowrap; }
+  .sbox .prow .st.ok { color: var(--accent-text); font-weight: 500; }
   .sbox .prow:last-child { border-bottom: 0; }
-  .sbox .prow .nm { font-weight: 500; margin-right: auto; }
+  .sbox .prow .nm { font-weight: 500; }
   .sbox .prow .amt { font-size: 11px; color: var(--fg2); font-variant-numeric: tabular-nums; }
-  .sbox .prow button { border: 0; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 400; background: var(--bg, #fff); color: var(--fg2); }
+  .sbox .prow button { width: 64px; border: 0; height: 24px; padding: 0; border-radius: 999px; font-size: 11px; font-weight: 400; background: var(--bg, #fff); color: var(--fg2); }
   .sbox .prow button[aria-pressed="true"] { background: var(--tint); color: var(--tint-fg); }
   .sbox .prow button[aria-pressed="true"]::before { content: "✓ "; }
   .v-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -912,7 +915,7 @@ function renderDetail() {
         (others.length ? '<small>받음 ' + got + '/' + others.length + '</small>' : '') + '</div>' +
       (others.length ? others.map(n => {
         const d = s.due(n);
-        return '<div class="prow"><span class="nm">' + esc(n) + '</span><span class="amt">' + (s.total ? (d < 0 ? "줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
+        return '<div class="prow"><span class="nm">' + esc(n) + '</span><span class="st"></span><span class="amt">' + (s.total ? (d < 0 ? "줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
           toggle('data-vpay="' + esc(n) + '"', ev.paid.indexOf(n) >= 0, d < 0 ? "줌" : "받음", d < 0 ? "안 줌" : "안 받음") + '</div>';
       }).join("") : '<div class="calc" style="border: 0">정산할 사람이 없어서 정산 완료로 표시돼요.</div>') +
       '</div>';
@@ -920,7 +923,7 @@ function renderDetail() {
     // 남 코트·행사: 내가 보낼 돈 한 줄
     const due = club ? ev.entryFee : ev.myDue;
     settle = '<div class="sbox">' + (club ? '<div class="calc">참가비 (1인) ' + amt(ev.entryFee) + '</div>' : '') +
-      '<div class="prow"><span class="nm">' + (ev.host ? who(ev.host) + "에게" : "내 몫") + '</span><span class="amt">' + (due ? won(due) : "") + '</span>' +
+      '<div class="prow"><span class="nm">' + (ev.host ? who(ev.host) + "에게" : "내 몫") + '</span><span class="st"></span><span class="amt">' + (due ? won(due) : "") + '</span>' +
       toggle("data-vmypay", ev.myPaid, "보냄", "안 보냄") + '</div></div>';
   }
 
