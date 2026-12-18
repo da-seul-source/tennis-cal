@@ -1592,7 +1592,24 @@ function sendLink(ev) {
   const job = ev.shared ? store.makeInvite(code, ev.id, inv) : store.shareStart(ev.id, courtData(ev), ev.memo, code, inv);
   job.catch(err => toast("링크를 만들지 못했어요. " + errText(err), true));
   const url = location.origin + location.pathname + "?j=" + code;
-  shareOut("🎾 " + dateShort(ev.date) + (ev.start ? " " + hourText(ev.start) : "") + " " + evTitle(ev) + "\n같이 칠 사람은 아래 링크로 참여해 주세요. (" + LINK_HOURS + "시간 동안 열려요)\n" + url);
+  shareOut(inviteText(ev, url));
+}
+/* 초대 링크 카톡 문구: 리마인드와 같은 모양(장소·시간·참석·모집) + 맨 아래 링크 누르기 */
+function inviteText(ev, url) {
+  const day = dateShort(ev.date), cap = ev.capF + ev.capM;
+  const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
+  const where = (ev.place || "장소 미정") + (ev.court ? " " + ev.court + (/^\d+$/.test(ev.court) ? "번" : "") : "");
+  const names = sortFM(ev.ins).map(p => D(ev, p.name));
+  const L = ["🎾 " + day + " " + (ev.place ? ev.place + " " : "") + "테니스에 초대해요!", "", "📍 장소", "· " + where];
+  if (time) L.push("", "🕗 시간", "· " + day + " " + time);
+  if (names.length) L.push("", "👥 참석 (" + (cap ? names.length + "/" + cap : names.length + "명") + ")", "· " + names.join(", "));
+  if (cap && names.length < cap) {
+    const g = gaps(ev), want = [];
+    if (g.nF) want.push("여 " + g.nF + "명"); if (g.nM) want.push("남 " + g.nM + "명"); if (g.rest) want.push((want.length ? "성별 무관 " : "") + g.rest + "명");
+    if (want.length) L.push("", "🙋 모집", "· " + want.join(", ") + " 더 구해요!");
+  }
+  L.push("", "👇 아래 링크 눌러서 참여해 주세요!", url, "(" + LINK_HOURS + "시간 동안 열려 있어요)");
+  return L.join("\n");
 }
 let LINK_EV = null;
 function startLink(ev) {
