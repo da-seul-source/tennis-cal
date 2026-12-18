@@ -171,6 +171,13 @@
   .btn { border: 0; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--soft); color: var(--fg2); }
   .btn.primary { background: var(--accent); color: var(--on); font-weight: 700; padding: 0 22px; }
   .btn.danger { background: transparent; color: var(--sun); padding: 0 8px; }
+  .p-del { justify-self: start; border: 0; background: none; padding: 4px 0; font-size: 12px; color: var(--fg2); text-decoration: underline; text-underline-offset: 3px; }
+  .p-del[hidden] { display: none; }
+  .del-body { gap: 10px !important; font-size: 14px; line-height: 1.6; }
+  .del-body p { margin: 0; }
+  .del-body ul { margin: 0; padding-left: 20px; color: var(--fg2); }
+  .del-body .del-gc, .del-body .del-how { font-size: 13px; color: var(--fg2); }
+  .btn.del-go { background: var(--sun); color: #fff; font-weight: 700; }
   a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
   .fld { display: grid; gap: 8px; min-width: 0; }
@@ -567,6 +574,27 @@
   </div>
 </dialog>
 
+<dialog id="dlg-del" aria-labelledby="del-title">
+  <div class="sheet">
+    <div class="sh-head"><h2 id="del-title">계정 탈퇴</h2><button type="button" class="x" id="del-x" aria-label="닫기">✕</button></div>
+    <div class="sh-body del-body">
+      <p>탈퇴하면 이 계정의 기록이 <b>모두 지워지고 되돌릴 수 없어요.</b></p>
+      <ul>
+        <li>일정 <b id="del-n">0</b>개와 참석자·정산 기록</li>
+        <li>이름, 받는 방법, 카톡 문구 같은 설정</li>
+      </ul>
+      <p class="del-gc" id="del-gc" hidden>구글 캘린더에 이미 넣은 일정은 지우지 않고 그대로 둬요.</p>
+      <p class="del-how">본인 확인을 위해 구글 계정을 한 번 더 골라요.</p>
+      <p class="err" id="del-err" hidden></p>
+    </div>
+    <div class="sh-foot">
+      <span class="sp"></span>
+      <button type="button" class="btn" id="del-no">취소</button>
+      <button type="button" class="btn del-go" id="del-go">탈퇴하기</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="dlg-prof" aria-labelledby="p-title">
   <form class="sheet" id="prof-form" novalidate>
     <div class="sh-head">
@@ -583,6 +611,7 @@
       <div class="fld"><label for="msg-pay">정산 요청 문구</label><textarea id="msg-pay" maxlength="200" rows="2"></textarea></div>
       <div class="fld"><label for="msg-ev">일정 공유 문구</label><textarea id="msg-ev" maxlength="200" rows="2"></textarea><small class="hint">카톡 맨 윗줄(날짜·장소) 바로 아래에 들어가요. 비우면 기본 문구로 나가요.</small></div>
       <p class="err" id="p-err" hidden></p>
+      <button type="button" class="p-del" id="p-del">계정 탈퇴</button>
     </div>
     <div class="sh-foot">
       <button type="button" class="btn danger" id="p-logout">로그아웃</button>
@@ -601,7 +630,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
-  reauthenticateWithPopup, reauthenticateWithRedirect,
+  reauthenticateWithPopup, reauthenticateWithRedirect, deleteUser,
   onAuthStateChanged, signOut, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-auth.js";
 
@@ -1657,6 +1686,7 @@ function openProfile(first) {
   el("p-title").textContent = first ? "처음 설정" : "내 캘린더 설정";
   el("p-x").hidden = first;
   el("p-logout").hidden = first;
+  el("p-del").hidden = first;
   el("p-save").textContent = first ? "시작하기" : "저장";
   el("p-acct").textContent = USER ? (USER.email || "") + " 로 로그인했어요." : "";
   fillSetForm(curSet());
@@ -1692,6 +1722,73 @@ el("p-logout").addEventListener("click", async () => {
   el("dlg-prof").close();
   await signOut(auth);
 });
+/* ════════════ 탈퇴 ════════════
+   1) 구글로 본인 확인(최근 로그인이 있어야 계정을 지울 수 있다) 2) 내 일정·프로필 지우기 3) 로그인 계정 지우기.
+   구글 캘린더에 넣은 일정은 건드리지 않는다: 지우기 전에 일정 감시와 구글 반영을 먼저 멈춘다 */
+let DELETING = false, DELETED = false;
+el("p-del").addEventListener("click", () => {
+  el("dlg-prof").close();
+  el("del-n").textContent = events.length;
+  el("del-gc").hidden = !gcalOn();
+  el("del-err").hidden = true; el("del-go").disabled = false; el("del-go").textContent = "탈퇴하기";
+  el("dlg-del").showModal();
+});
+el("del-x").addEventListener("click", () => el("dlg-del").close());
+el("del-no").addEventListener("click", () => el("dlg-del").close());
+function delProvider() {
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters(USER && USER.email ? { login_hint: USER.email, prompt: "select_account" } : { prompt: "select_account" });
+  return p;
+}
+el("del-go").addEventListener("click", async () => {
+  const u = auth.currentUser, go = el("del-go"), err = el("del-err");
+  if (!u) return;
+  err.hidden = true; go.disabled = true; go.textContent = "확인 중…";
+  try {
+    try { await reauthenticateWithPopup(u, delProvider()); }
+    catch (e) {
+      const code = e && e.code || "";
+      if (/popup-blocked|operation-not-supported|web-storage-unsupported/.test(code)) {
+        try { sessionStorage.setItem("tc-del", u.uid); } catch (x) {}
+        await reauthenticateWithRedirect(u, delProvider());
+        return;
+      }
+      throw e;
+    }
+    go.textContent = "지우는 중…";
+    await wipeAccount(u);
+  } catch (e) {
+    const code = e && e.code || "";
+    go.disabled = false; go.textContent = "탈퇴하기";
+    if (/popup-closed|cancelled-popup/.test(code)) return;
+    err.textContent = /user-mismatch/.test(code) ? "로그인한 계정과 다른 구글 계정을 골랐어요. 같은 계정을 골라 주세요." : "탈퇴하지 못했어요. " + errText(e);
+    err.hidden = false;
+  }
+});
+async function wipeAccount(u) {
+  DELETING = true;
+  if (unsubEvents) { unsubEvents(); unsubEvents = null; }
+  clearTimeout(gTimer);
+  const snap = await getDocs(collection(db, "users", u.uid, "events"));
+  const refs = []; snap.docs.forEach(d => refs.push(d.ref || doc(db, "users", u.uid, "events", d.id)));
+  for (let i = 0; i < refs.length; i += 400) {
+    const b = writeBatch(db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit();
+  }
+  await deleteDoc(doc(db, "users", u.uid));
+  try { ["tc-gwant", "tc-guide"].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem("tc-gtok"); } catch (e) {}
+  DELETED = true;
+  try { el("dlg-del").close(); } catch (e) {}
+  await deleteUser(u);
+}
+/* 아이폰 홈 화면 앱처럼 팝업이 안 되는 곳: 구글에 다녀와서 이어서 지운다 */
+async function delFromRedirect(res) {
+  let uid = "";
+  try { uid = sessionStorage.getItem("tc-del") || ""; sessionStorage.removeItem("tc-del"); } catch (e) {}
+  if (!res || !uid || !res.user || res.user.uid !== uid) return false;
+  DELETING = true; gate("loading");
+  try { await wipeAccount(res.user); } catch (e) { DELETING = false; gate("login", "탈퇴하지 못했어요. " + errText(e)); }
+  return true;
+}
 el("prof-form").addEventListener("submit", async e => {
   e.preventDefault();
   const name = str(el("p-name").value).replace(/\s+/g, "");
@@ -1817,7 +1914,7 @@ el("gd-back").addEventListener("click", guideHome);
 el("gd-body").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) guideTopic(b.dataset.g); });
 el("dlg-guide").addEventListener("click", e => { if (e.target === el("dlg-guide")) el("dlg-guide").close(); });
 setPersistence(auth, browserLocalPersistence).catch(() => {});
-getRedirectResult(auth).then(gcalFromRedirect).catch(err => gate("login", "로그인하지 못했어요. " + errText(err)));
+getRedirectResult(auth).then(async res => { if (!(await delFromRedirect(res))) gcalFromRedirect(res); }).catch(err => gate("login", "로그인하지 못했어요. " + errText(err)));
 gate("loading");
 onAuthStateChanged(auth, async user => {
   USER = user;
@@ -1825,9 +1922,11 @@ onAuthStateChanged(auth, async user => {
     if (unsubEvents) { unsubEvents(); unsubEvents = null; }
     events = []; PROFILE = null; ME = ""; eventsFromServer = false; gcalForget();
     document.body.classList.remove("ready");
-    gate("login");
+    gate("login", DELETED ? "탈퇴했어요. 그동안 함께해 주셔서 고마워요." : "");
+    DELETED = false; DELETING = false;
     return;
   }
+  if (DELETING) return;   // 탈퇴 중이면 다시 불러오지 않는다
   gate("loading");
   try {
     const snap = await getDoc(doc(db, "users", user.uid));
@@ -2005,6 +2104,7 @@ function gcalWake() {
   });
 }
 async function gcalSync() {
+  if (DELETING) return;
   if (!gcalOn() || !USER || !eventsFromServer) { gcalUI(); return; }
   if (gBusy) { gAgain = true; return; }
   if (!gTokenNow()) { gcalUI(); return; }
