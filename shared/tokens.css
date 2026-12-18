@@ -21,6 +21,13 @@
     --fab-sh: rgba(140, 200, 30, .5);
     --sun: #D4605A;
     --sat: #5F7FA8;
+    /* 여백 단계 — 이 값들만 쓴다 */
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+    /* 모서리 */
+    --r-ctl: 12px;   /* 입력칸·탭·작은 버튼 */
+    --r-card: 14px;  /* 카드·안내 띠·큰 버튼 */
+    --r-sheet: 20px; /* 바닥 시트 */
+    --r-pill: 999px; /* 칩·알약 버튼 */
     --sans: "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif;
   }
   /* 글자 위계 (굵기는 400·500·700만)

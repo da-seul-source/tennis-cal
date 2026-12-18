@@ -19,8 +19,8 @@
 <!-- 폰트는 화면 그리기를 막지 않게 뒤에서 받는다 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"></noscript>
-<link rel="stylesheet" href="../shared/tokens.css?v=78d55f82">
-<link rel="stylesheet" href="../shared/ui.css?v=78d55f82">
+<link rel="stylesheet" href="../shared/tokens.css?v=e1a26c17">
+<link rel="stylesheet" href="../shared/ui.css?v=e1a26c17">
 <style>
   /* 캘린더에만 쓰는 모양. 공통은 /shared/tokens.css, /shared/ui.css */
 
@@ -251,8 +251,8 @@
       <button type="button" data-mode="list" aria-pressed="false">다가오는 일정</button>
       <button type="button" data-mode="pay" aria-pressed="false">정산<span class="badge" id="pay-badge" hidden></span></button>
     </div>
-    <div class="gd-ban" id="gd-ban" hidden><span class="hi" aria-hidden="true">👋</span><div><b>처음이세요?</b><span>1분이면 다 알 수 있어요</span></div><button type="button" class="go" id="gd-ban-go">사용법 보기</button><button type="button" class="bx" id="gd-ban-x" aria-label="안내 닫기">✕</button></div>
-    <div class="lc-ban" id="lc-ban" role="note" data-local-note hidden></div>
+    <div class="ban ban-tip" id="gd-ban" hidden><span class="ban-ic" aria-hidden="true">👋</span><div class="ban-t"><b>처음이세요?</b><small>1분이면 다 알 수 있어요</small></div><button type="button" class="go" id="gd-ban-go">사용법 보기</button><button type="button" class="bx" id="gd-ban-x" aria-label="안내 닫기">✕</button></div>
+    <div class="ban ban-warn" id="lc-ban" role="note" data-local-note hidden></div>
   </div>
   <div id="view" style="display: contents"></div>
 </div>
@@ -443,7 +443,7 @@
     </div>
     <div class="sh-body">
       <p class="prof-acct" id="p-acct"></p>
-      <div class="lc-ban" id="p-guest" role="note" data-local-note hidden></div>
+      <div class="ban ban-warn" id="p-guest" role="note" data-local-note hidden></div>
       <div class="fld"><label for="p-name">이름</label><input id="p-name" type="text" placeholder="정다슬" maxlength="20" autocomplete="off"><small class="hint">참석자 목록에서 '나'로 쓰이는 이름이에요. 다른 사람 캘린더와 똑같이 적어 주세요.</small></div>
       <div class="fld"><span class="lbl">성별</span><div class="gseg" id="p-gender" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-pg="F" aria-pressed="true">여</button><button type="button" data-pg="M" aria-pressed="false">남</button></div></div>
       <div class="fld"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
@@ -470,10 +470,10 @@ import {
   reauthenticateWithPopup, reauthenticateWithRedirect, deleteUser,
   onAuthStateChanged, signOut, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-auth.js";
-import { auth } from "../shared/firebase.js?v=78d55f82";
-import { esc, el, toast, errText, mountLocalNotes } from "../shared/ui.js?v=78d55f82";
-import * as store from "../shared/store.js?v=78d55f82";
-import { googleProvider, signInGoogle } from "../shared/auth.js?v=78d55f82";
+import { auth } from "../shared/firebase.js?v=e1a26c17";
+import { esc, el, toast, errText, mountLocalNotes } from "../shared/ui.js?v=e1a26c17";
+import * as store from "../shared/store.js?v=e1a26c17";
+import { googleProvider, signInGoogle } from "../shared/auth.js?v=e1a26c17";
 
 
 /* 캘린더 주인 = 로그인한 사람. 설정에서 고른 이름·성별이 들어간다.

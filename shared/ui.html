@@ -31,6 +31,20 @@
     <div class="row-x" id="swatches"></div>
   </section>
 
+  <section class="sec"><h2>여백·모서리 <code>--s1~5 · --r-*</code></h2>
+    <div style="display:flex;align-items:flex-end;gap:12px;font-size:11px;color:var(--fg2)">
+      <div><div style="width:4px;height:24px;background:var(--accent)"></div>4</div>
+      <div><div style="width:8px;height:24px;background:var(--accent)"></div>8</div>
+      <div><div style="width:12px;height:24px;background:var(--accent)"></div>12</div>
+      <div><div style="width:16px;height:24px;background:var(--accent)"></div>16</div>
+      <div><div style="width:24px;height:24px;background:var(--accent)"></div>24</div>
+      <div style="margin-left:12px"><div style="width:40px;height:24px;background:var(--soft);border-radius:var(--r-ctl)"></div>ctl 12</div>
+      <div><div style="width:40px;height:24px;background:var(--soft);border-radius:var(--r-card)"></div>card 14</div>
+      <div><div style="width:40px;height:24px;background:var(--soft);border-radius:var(--r-pill)"></div>pill</div>
+    </div>
+    <p style="margin:0;font-size:12px;color:var(--fg2)">규칙: 부품엔 바깥 여백 없음 · 간격은 부모 gap · 값은 토큰만 (shared/DESIGN.md)</p>
+  </section>
+
   <section class="sec"><h2>상단바 <code>.top .brand .tr .gd-btn .gear.av</code></h2>
     <div class="top">
       <h1 class="brand"><svg class="ball" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.25" fill="#D5E36B"/><path d="M2.6 3.2C5.3 5 5.3 11 2.6 12.8M13.4 3.2C10.7 5 10.7 11 13.4 12.8" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>테니스 캘린더</h1>
@@ -52,9 +66,9 @@
     <div><button class="fab" style="position:static"><span>+</span>일정 등록</button></div>
   </section>
 
-  <section class="sec"><h2>안내 띠 <code>.lc-ban (data-local-note) · .gd-ban</code></h2>
-    <div class="lc-ban" data-local-note></div>
-    <div class="gd-ban"><span class="hi">👋</span><div><b>처음이세요?</b><span>1분이면 다 알 수 있어요</span></div><button class="go">사용법 보기</button><button class="bx">✕</button></div>
+  <section class="sec"><h2>안내 띠 <code>.ban .ban-warn (data-local-note) · .ban .ban-tip</code></h2>
+    <div class="ban ban-warn" data-local-note></div>
+    <div class="ban ban-tip"><span class="ban-ic" aria-hidden="true">👋</span><div class="ban-t"><b>처음이세요?</b><small>1분이면 다 알 수 있어요</small></div><button class="go">사용법 보기</button><button class="bx">✕</button></div>
   </section>
 
   <section class="sec"><h2>입력 <code>.fld .lbl input · .gseg · .switch · .hint · .err</code></h2>

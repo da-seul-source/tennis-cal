@@ -1,6 +1,6 @@
 /* tenniszip 공통 화면 조각. 여기 있는 걸 고치면 쓰는 화면이 다 같이 바뀐다.
    상단바·탭(.seg) / 떠 있는 버튼(.fab) / 토스트 / 시트(dialog .sheet) / 버튼(.btn) / 입력칸(.fld) / 칩(.opt) /
-   스위치 / 로그인 화면(.gate, .gbtn) / "이 기기에만 저장돼요"(.lc-ban) / 로그인 권하기(.lg-*) / 사용법(.gd-*) / 프사 버튼(.av) / 테마 */
+   스위치 / 로그인 화면(.gate, .gbtn) / 안내 띠(.ban) / 로그인 권하기(.lg-*) / 사용법(.gd-*) / 프사 버튼(.av) / 테마 */
   .wrap {
     max-width: 560px; margin: 0 auto; display: grid; gap: 28px; align-content: start;
     padding-top: calc(20px + env(safe-area-inset-top, 0px));
@@ -117,22 +117,24 @@
   .gd-btn svg { width: 13px; height: 13px; stroke-width: 1.8; }
   .brand, .sync { white-space: nowrap; }
   /* 로그인 안 한 사람: 빨간 안내 띠 (로그인 버튼은 설정 안에) */
-  .lc-ban[hidden] { display: none; }
-  #dlg-prof .lc-ban { margin: 0 0 4px; }
-  .lc-ban { margin: 12px 0 0; padding: 10px 8px 10px 12px; border-radius: 14px; background: #FFEDED; color: #B42318; display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 1.45; }
-  .lc-ban svg { width: 18px; height: 18px; flex: none; }
-  .lc-ban b { display: block; font-size: 13px; font-weight: 700; }
-  .lc-ban .go { margin-left: auto; flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #E5484D; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  /* 안내 띠 .ban — 아이콘 · 글(.ban-t: 굵은 제목 + 한 줄) · 버튼(.go) · 닫기(.bx)
+     .ban-warn 빨강(로그인 안 함 경고) / .ban-tip 라임(처음 안내). 바깥 여백 없음: 간격은 부모 gap이 정한다. */
+  .ban { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s2) var(--s3) 14px; border-radius: var(--r-card); font-size: 12px; line-height: 1.45; }
+  .ban[hidden] { display: none; }
+  .ban-ic { flex: none; width: 20px; display: grid; place-items: center; font-size: 18px; line-height: 1; }
+  .ban-ic svg { width: 18px; height: 18px; }
+  .ban-t { min-width: 0; }
+  .ban-t b { display: block; font-size: 13px; font-weight: 700; }
+  .ban-t small { font-size: 12px; opacity: .8; }
+  .ban .go { margin-left: auto; flex: none; height: 32px; padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .ban .bx { flex: none; width: 28px; height: 32px; margin-left: -4px; border: 0; background: none; color: inherit; opacity: .55; font-size: 14px; }
+  .ban-warn { background: #FFEDED; color: #B42318; }
+  .ban-warn .go { background: #E5484D; color: #fff; }
+  .ban-tip { background: var(--accent); color: var(--on); }
+  .ban-tip .go { background: #fff; color: var(--on); }
   .lg-p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.65; color: var(--fg2); }
   .lg-skip { width: 100%; height: 46px; margin-top: 8px; border: 0; border-radius: 14px; background: var(--soft); color: var(--fg); font-size: 14px; font-weight: 500; }
   .lg-note { margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: #B42318; }
-  .gd-ban { margin: 12px 0 0; padding: 12px 10px 12px 14px; border-radius: 14px; background: var(--accent); color: var(--on); display: flex; align-items: center; gap: 10px; }
-  .gd-ban[hidden] { display: none; }
-  .gd-ban .hi { font-size: 20px; }
-  .gd-ban b { display: block; font-size: 13px; }
-  .gd-ban span { font-size: 12px; opacity: .75; }
-  .gd-ban .go { margin-left: auto; border: 0; background: #fff; color: var(--on); height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-  .gd-ban .bx { border: 0; background: none; color: var(--on); opacity: .55; width: 26px; height: 30px; font-size: 14px; }
   .gd-back { width: 32px; height: 32px; margin-left: -6px; border: 0; border-radius: 50%; background: none; color: var(--fg); font-size: 22px; line-height: 1; display: grid; place-items: center; }
   .gd-back[hidden] { display: none; }
   .gd-body { gap: 0 !important; padding-top: 0 !important; }
