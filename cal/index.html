@@ -1816,7 +1816,8 @@ function avatarUI() {
   const box = el("av-in"), btn = el("btn-prof");
   const initial = () => { const n = (ME || (USER && USER.displayName) || "").trim(); box.innerHTML = n ? '<span class="ini">' + esc(n[0]) + '</span>' : GEAR_HTML; btn.classList.toggle("has", !!n); };
   const url = USER && USER.photoURL;
-  if (!USER) { if (ME) initial(); else { box.innerHTML = GEAR_HTML; btn.classList.remove("has"); } return; }
+  if (!USER) { box.innerHTML = GEAR_HTML; btn.classList.remove("has"); btn.setAttribute("aria-label", "설정"); return; }   // 로그인 전엔 얼굴·이름 대신 톱니바퀴: 로그인한 것처럼 안 보이게
+  btn.setAttribute("aria-label", "내 설정");
   if (!url) { initial(); return; }
   const img = new Image(); img.alt = ""; img.referrerPolicy = "no-referrer"; img.onerror = initial; img.src = url;
   box.replaceChildren(img); btn.classList.add("has");
