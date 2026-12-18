@@ -276,7 +276,7 @@
     <div class="sh-body" id="v-body"></div>
     <div class="sh-foot">
       <a class="btn" id="v-bracket" href="#" target="_blank" rel="noopener">대진표</a>
-      <button type="button" class="btn" id="v-share">공유하기</button>
+      <button type="button" class="btn" id="v-share">리마인드 보내기</button>
       <span class="sp"></span>
       <button type="button" class="btn primary" id="v-edit">수정</button>
     </div>
@@ -449,11 +449,11 @@
       <div class="ban ban-warn" id="p-guest" role="note" data-local-note hidden></div>
       <div class="fld"><label for="p-name">이름</label><input id="p-name" type="text" placeholder="정다슬" maxlength="20" autocomplete="off"><small class="hint">참석자 목록에서 '나'로 쓰이는 이름이에요. 다른 사람 캘린더와 똑같이 적어 주세요.</small></div>
       <div class="fld"><span class="lbl">성별</span><div class="gseg" id="p-gender" role="group" aria-label="성별" style="justify-self: start"><button type="button" data-pg="F" aria-pressed="true">여</button><button type="button" data-pg="M" aria-pressed="false">남</button></div></div>
-      <div class="fld"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
+      <div class="fld" id="p-th"><span class="lbl">테마 색</span><div class="themes" id="p-themes"></div></div>
       <div class="fld" id="p-gc"><span class="lbl">구글 캘린더</span><div class="gc-row"><span class="gc-t" id="gc-state">일정을 내 구글 캘린더에 자동으로 넣어요.</span><button type="button" class="opt go" id="gc-btn">연결</button></div><div class="gc-row" id="gc-calrow" hidden><span class="gc-t">넣을 캘린더</span><select id="gc-cal" class="gc-sel" aria-label="넣을 구글 캘린더"></select></div><small class="hint" id="gc-hint">처음 연결할 때 '확인하지 않은 앱' 경고가 뜨면 고급 → 이동을 눌러 주세요. 앱에서 넣은 일정만 고치고 지워요.</small></div>
       <div class="fld"><span class="lbl">정산 받는 방법 (선택)</span><div class="pays" id="pays-list"></div><div class="chips" id="pays-add"><button type="button" class="opt" data-add="bank">+ 계좌</button><button type="button" class="opt" data-add="kakao">+ 카카오페이</button><button type="button" class="opt" data-add="text">+ 직접 입력</button></div><small class="hint">정산 요청 카톡 맨 아래에 붙어요.</small></div>
       <div class="fld"><label for="msg-pay">정산 요청 문구</label><textarea id="msg-pay" maxlength="200" rows="2"></textarea></div>
-      <div class="fld"><label for="msg-ev">일정 공유 문구</label><textarea id="msg-ev" maxlength="200" rows="2"></textarea><small class="hint">카톡 맨 윗줄(날짜·장소) 바로 아래에 들어가요. 비우면 기본 문구로 나가요.</small></div>
+      <div class="fld"><label for="msg-ev">리마인드 문구</label><textarea id="msg-ev" maxlength="200" rows="2"></textarea><small class="hint">카톡 맨 윗줄(날짜·장소) 바로 아래에 들어가요. 비우면 기본 문구로 나가요.</small></div>
       <p class="err" id="p-err" hidden></p>
       <div class="p-links"><a href="../privacy/" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="../terms/" target="_blank" rel="noopener">이용약관</a> · <a href="mailto:tenniszippp@gmail.com">문의</a></div>
       <button type="button" class="p-del" id="p-del">계정 탈퇴</button>
@@ -1482,6 +1482,7 @@ function openProfile(first) {
   el("p-del").hidden = first;
   el("p-del").textContent = isGuest() ? "이 기기 기록 모두 지우기" : "계정 탈퇴";
   el("p-gc").hidden = isGuest();
+  el("p-th").hidden = first;   // 처음엔 라임으로 시작, 테마는 나중에 설정에서
   el("p-save").textContent = first ? "시작하기" : "저장";
   el("p-acct").textContent = USER ? (USER.email || "") + " 로 로그인했어요." : "";
   el("p-acct").hidden = !USER;
@@ -1732,12 +1733,12 @@ const GUIDE = [
       ["다가오는 일정", "위 " + K("다가오는 일정") + " 탭에서 앞으로 칠 일정만 모아 봐요."],
       ["고치기·지우기", "일정을 눌러 " + K("수정", "a") + ". 지우기는 수정 화면 맨 아래 " + K("삭제") + "에 있어요."]
     ] },
-  { k: "share", e: "💬", t: "공유하기", s: "일정을 카톡으로 보내기",
+  { k: "share", e: "💬", t: "리마인드 보내기", s: "일정을 카톡방에 보내서 알려 주기",
     steps: [
-      ["공유하기 누르기", "일정을 누르고 아래 " + K("공유하기") + " → 보낼 카톡방을 골라요. 공유 창이 안 뜨면 복사돼요. 카톡에 붙여넣기만 하면 돼요.",
+      ["리마인드 보내기 누르기", "일정을 누르고 아래 " + K("리마인드 보내기") + " → 보낼 카톡방을 골라요. 공유 창이 안 뜨면 복사돼요. 카톡에 붙여넣기만 하면 돼요.",
         '<div class="gd-kt">🎾 12/20 (일) 양재 테니스\n\n이번 테니스 일정 알려드려요!\n\n📍 장소\n· 양재 3번\n\n🕗 시간\n· 12/20 (일) 20시~22시\n\n👥 참석 (3/4)\n· 김하늘\n· 이준호\n· 박서연\n\n🙋 모집\n· 남자 1명 더 구해요!</div>'],
       ["모자란 인원도 알아서", "여자·남자 자리 수를 정해 두면 <b>몇 명 더 구하는지</b>까지 붙어서 나가요."],
-      ["문구 바꾸기", "오른쪽 위 내 사진 → <b>일정 공유 문구</b>에서 첫 인사를 내 말투로 바꿀 수 있어요."]
+      ["문구 바꾸기", "오른쪽 위 내 사진 → <b>리마인드 문구</b>에서 첫 인사를 내 말투로 바꿀 수 있어요."]
     ] },
   { k: "pay", e: "💰", t: "정산 기능", s: "사람별 금액, 정산 요청, 받은 사람 체크",
     steps: [
