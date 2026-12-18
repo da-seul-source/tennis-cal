@@ -40,6 +40,11 @@
   dialog::backdrop { background: rgba(31, 35, 41, .35); }
   /* 시트는 '보이는 영역'(키보드 위) 한가운데에 둔다 */
   dialog[open] { position: fixed; inset: auto 0 auto 0; margin: 0 auto; top: calc(var(--app-top, 0px) + var(--app-h, 100dvh) / 2); transform: translateY(-50%); }
+  /* 키보드가 올라온 동안: 시트를 키보드 위 화면 전체로 펼치고, 아래 버튼 줄은 잠깐 숨긴다(키보드를 닫으면 다시 보임) */
+  html.kb dialog[open] { width: 100vw; top: var(--app-top, 0px); transform: none; }
+  html.kb dialog[open] .sheet { height: var(--app-h); max-height: none; border-radius: 0; box-shadow: none; }
+  html.kb dialog[open] .sh-head { padding: 12px 20px 8px; }
+  html.kb dialog[open] .sh-foot { display: none; }
   /* 팝업이 떠 있는 동안 뒤 화면이 스크롤되지 않게 한다.
      뒤가 스크롤되면 사파리 주소창이 접혔다 펴지면서 화면 높이가 바뀌고, 팝업이 커졌다 작아졌다 한다 */
   html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; overscroll-behavior: none; }

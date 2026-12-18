@@ -32,6 +32,8 @@ export function mountLocalNotes(onLogin) {
   function set() {
     root.style.setProperty("--app-h", Math.round(vv ? vv.height : window.innerHeight) + "px");
     root.style.setProperty("--app-top", Math.round(vv ? vv.offsetTop : 0) + "px");
+    // 키보드가 올라와 보이는 높이가 확 줄었으면 시트를 화면 가득 펼친다(.kb)
+    root.classList.toggle("kb", !!vv && window.innerHeight - vv.height > 150);
   }
   set();
   window.addEventListener("resize", set);
